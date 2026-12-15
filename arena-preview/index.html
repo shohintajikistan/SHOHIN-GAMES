@@ -30,9 +30,11 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStand
 const asphalt=new THREE.MeshStandardMaterial({color:0x202a36,roughness:.82}),edge=new THREE.MeshStandardMaterial({color:0x11cfe5,emissive:0x087c9c,emissiveIntensity:1.2}),white=new THREE.MeshStandardMaterial({color:0xeaf4ff}),red=new THREE.MeshStandardMaterial({color:0xff334f,emissive:0x661020,emissiveIntensity:.4});
 const curvePts=[];for(let i=0;i<160;i++){const a=i/160*Math.PI*2;const r=1+0.16*Math.sin(3*a)+.08*Math.cos(5*a);curvePts.push(new THREE.Vector3(Math.cos(a)*48*r,0,Math.sin(a)*34*r));}
 const path=new THREE.CatmullRomCurve3(curvePts,true,'catmullrom',0.5);const pts=path.getPoints(600);
-function ribbon(width,y,material){const verts=[],idx=[];for(let i=0;i<pts.length;i++){const p=pts[i],t=path.getTangentAt(i/(pts.length-1)),n=new THREE.Vector3(-t.z,0,t.x);verts.push(p.x+n.x*width/2,y,p.z+n.z*width/2,p.x-n.x*width/2,y,p.z-n.z*width/2);if(i<pts.length-1){let k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,material);m.receiveShadow=true;scene.add(m);return m}
+function safePoint(u){try{const p=path.getPointAt(Math.max(0,Math.min(1,u)));return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)?p:new THREE.Vector3(0,0,0)}catch(e){return new THREE.Vector3(0,0,0)}}
+function safeTangent(u){try{const t=path.getTangentAt(Math.max(0,Math.min(1,u)));return t&&Number.isFinite(t.x)&&Number.isFinite(t.y)&&Number.isFinite(t.z)?t:new THREE.Vector3(1,0,0)}catch(e){return new THREE.Vector3(1,0,0)}}
+function ribbon(width,y,material){const verts=[],idx=[];for(let i=0;i<pts.length;i++){const p=pts[i],t=safeTangent(i/(pts.length-1)),n=new THREE.Vector3(-t.z,0,t.x);verts.push(p.x+n.x*width/2,y,p.z+n.z*width/2,p.x-n.x*width/2,y,p.z-n.z*width/2);if(i<pts.length-1){let k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,material);m.receiveShadow=true;scene.add(m);return m}
 ribbon(15,-.35,asphalt);ribbon(17,-.39,red);ribbon(1.1,-.30,edge);
-const dashMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x667788,emissiveIntensity:.2});for(let i=0;i<120;i+=2){const p=path.getPointAt(i/120),t=path.getTangentAt(i/120),m=new THREE.Mesh(new THREE.BoxGeometry(.22,.025,3),dashMat);m.position.set(p.x,-.27,p.z);m.rotation.y=Math.atan2(t.x,t.z);scene.add(m)}
+const dashMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x667788,emissiveIntensity:.2});for(let i=0;i<120;i+=2){const p=safePoint(i/120),t=safeTangent(i/120),m=new THREE.Mesh(new THREE.BoxGeometry(.22,.025,3),dashMat);m.position.set(p.x,-.27,p.z);m.rotation.y=Math.atan2(t.x,t.z);scene.add(m)}
 // Pit building, grandstands and paddock
 function block(x,y,z,sx,sy,sz,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 const glass=new THREE.MeshStandardMaterial({color:0x18354c,metalness:.72,roughness:.22,emissive:0x071d32});
@@ -84,11 +86,11 @@ scene.add(bodyInst,headInst,armInst);
 // Tower, lights and city skyline
 block(75,17,-12,9,34,9,glass);for(let y=3;y<32;y+=4)block(75,y,-7.35,7,.28,.2,edge);
 const towerMat=new THREE.MeshStandardMaterial({color:0x26384c,roughness:.65});for(let i=0;i<95;i++){const a=i*2.399,r=115+(i%5)*12,x=Math.cos(a)*r,z=Math.sin(a)*r,h=8+(i*17%35);block(x,h/2,z,5+ i%4,h,5+ i%3,towerMat);if(i%3===0){if(i%16===0){const lamp=new THREE.PointLight(0x20cfff,5,18);lamp.position.set(x,h+2,z);scene.add(lamp)}}}
-for(let i=0;i<34;i++){const a=i/34*Math.PI*2,p=path.getPointAt(a);const pole=block(p.x+Math.cos(a)*11,5,p.z+Math.sin(a)*11,.35,10,.35,white);if(i%6===0){const l=new THREE.PointLight(0x54dfff,7,22);l.position.set(pole.position.x,10,pole.position.z);scene.add(l)}}
+for(let i=0;i<34;i++){const a=i/34*Math.PI*2,p=safePoint(a);const pole=block(p.x+Math.cos(a)*11,5,p.z+Math.sin(a)*11,.35,10,.35,white);if(i%6===0){const l=new THREE.PointLight(0x54dfff,7,22);l.position.set(pole.position.x,10,pole.position.z);scene.add(l)}}
 // Start gantry
 block(0,9,-44,31,1,2,white);for(let x=-13;x<=13;x+=2){block(x,7,-44,.45,3,.6,x%4===0?red:edge)}
 // decorative trackside trees
-const trunk=new THREE.MeshStandardMaterial({color:0x42382f}),leaf=new THREE.MeshStandardMaterial({color:0x123e3c,roughness:1});for(let i=0;i<70;i++){const a=i/70*Math.PI*2,p=path.getPointAt(a),t=path.getTangentAt(a),x=p.x+t.z*17,z=p.z-t.x*17;const b=block(x,1.4,z,.65,2.8,.65,trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(2.5,7,7),leaf);crown.position.set(x,5,z);crown.castShadow=true;scene.add(crown)}
+const trunk=new THREE.MeshStandardMaterial({color:0x42382f}),leaf=new THREE.MeshStandardMaterial({color:0x123e3c,roughness:1});for(let i=0;i<70;i++){const a=i/70*Math.PI*2,p=safePoint(a),t=safeTangent(a),x=p.x+t.z*17,z=p.z-t.x*17;const b=block(x,1.4,z,.65,2.8,.65,trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(2.5,7,7),leaf);crown.position.set(x,5,z);crown.castShadow=true;scene.add(crown)}
 // Pit lane, pit boxes and detailed start/finish grid (no cars yet)
 const pitAsphalt=new THREE.MeshStandardMaterial({color:0x303b49,roughness:.9});
 const pitLine=new THREE.MeshStandardMaterial({color:0xf3f7ff,emissive:0x445566,emissiveIntensity:.25});
@@ -120,7 +122,7 @@ for(let i=0;i<24;i++){
 const barrierMat=new THREE.MeshStandardMaterial({color:0x344557,metalness:.35,roughness:.62});
 const barrierAccent=new THREE.MeshStandardMaterial({color:0xff4059,emissive:0x641020,emissiveIntensity:.55});
 for(let i=0;i<180;i++){
-  const u=i/180,p=path.getPointAt(u),t=path.getTangentAt(u),nx=-t.z,nz=t.x;
+  const u=i/180,p=safePoint(u),t=safeTangent(u),nx=-t.z,nz=t.x;
   for(const side of [-1,1]){
     if(i%2!==0)continue;
     const x=p.x+nx*side*11.5,z=p.z+nz*side*11.5;
