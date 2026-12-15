@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050914;color:#eef6ff;font-family:system-ui,Arial}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#020713b8,transparent 26%,transparent 70%,#020713b8)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:900;letter-spacing:.22em;color:#78edff;font-size:11px}.name{font-size:clamp(25px,6vw,48px);font-weight:950;letter-spacing:-.06em;line-height:1;margin-top:8px}.sub{font-size:10px;letter-spacing:.2em;color:#a7bbd3;margin-top:8px}.pill{border:1px solid #70eaff70;background:#071525b8;border-radius:99px;padding:9px 12px;font-size:10px;color:#8cf2ff}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.stats{display:flex;gap:8px}.stat{background:#071525bd;border:1px solid #ffffff24;border-radius:12px;padding:9px 12px;min-width:72px}.stat b{display:block;font-size:18px}.stat small{font-size:9px;color:#9bb1c9;letter-spacing:.13em}.hint{font-size:10px;color:#b5c9df;text-align:right;max-width:150px}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#050914;z-index:3;color:#83eaff;letter-spacing:.2em;font-size:12px}
 </style></head>
-<body><div id="loading">BUILDING APEX CIRCUIT…</div><div id="hud"><div class="top"><div><div class="brand">SHOHIN ENGINE · RACING WORLD</div><div class="name">APEX<br>CIRCUIT</div><div class="sub">NIGHT GRAND PRIX · CONCEPT ARENA</div></div><div class="pill">3D ARENA PREVIEW</div></div><div class="bottom"><div class="stats"><div class="stat"><b>4.8 KM</b><small>TRACK</small></div><div class="stat"><b>18</b><small>CORNERS</small></div><div class="stat"><b>01</b><small>LAYOUT</small></div></div><div class="hint">Проведи пальцем, чтобы осмотреть арену</div></div></div>
+<body><div id="loading">BUILDING APEX CIRCUIT…</div><div id="hud"><div class="top"><div><div class="brand">SHOHIN ENGINE · RACING WORLD</div><div class="name">APEX<br>CIRCUIT</div><div class="sub">NIGHT GRAND PRIX · LIVE RACE VENUE</div></div><div class="pill">LIVE STADIUM · 3D</div></div><div class="bottom"><div class="stats"><div class="stat"><b>4.8 KM</b><small>TRACK</small></div><div class="stat"><b>18</b><small>CORNERS</small></div><div class="stat"><b>01</b><small>LAYOUT</small></div></div><div class="hint">Проведи пальцем, чтобы осмотреть арену</div></div></div>
 <script>
 const loader=document.getElementById('loading');
 let loadTimer=setTimeout(()=>{loader.innerHTML='3D ЗАГРУЗКА ЗАНЯЛА СЛИШКОМ МНОГО ВРЕМЕНИ<br><small style="letter-spacing:0;font-size:12px">Проверь интернет и обнови страницу</small>';},18000);
@@ -39,6 +39,48 @@ const glass=new THREE.MeshStandardMaterial({color:0x18354c,metalness:.72,roughne
 block(-7,3,-48,58,7,13,glass);for(let i=0;i<18;i++){block(-32+i*2.9,1.5,-40,1.5,2.8,.25,edge)}
 for(let side of [-1,1]){for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=Math.cos(a)*91,z=Math.sin(a)*72;block(x,2,z,8,4,5,glass)}}
 for(let i=0;i<14;i++){const x=-70+i*10;block(x,3,55,8,6,14,glass);block(x,6.2,55,8,.35,14,edge)}
+// Live grandstands and procedural spectators (instanced for mobile performance)
+const standMat=new THREE.MeshStandardMaterial({color:0x26384b,roughness:.82});
+const seatMat=new THREE.MeshStandardMaterial({color:0x182b40,roughness:.75});
+for(const side of [-1,1]){
+  // stepped grandstand platforms facing the circuit
+  for(let row=0;row<8;row++){
+    const z=-39+row*11;
+    const tier=block(side*76,2.1+row*1.05,z,13,1.4,10.5,standMat);
+    const seat=block(side*70.1,2.9+row*1.05,z,1.1,.35,9.8,seatMat);
+    // roof canopy over each stand
+    if(row===7){block(side*76,11.8,0,15,.65,94,glass);block(side*76,11.2,0,.5,1,94,edge);}
+  }
+}
+const bodyGeo=new THREE.CapsuleGeometry(.34,.72,3,6);
+const headGeo=new THREE.SphereGeometry(.25,7,6);
+const armGeo=new THREE.CylinderGeometry(.105,.13,.72,6);
+const bodyInst=new THREE.InstancedMesh(bodyGeo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),720);
+const headInst=new THREE.InstancedMesh(headGeo,new THREE.MeshStandardMaterial({color:0xffc99d,roughness:.85}),720);
+const armInst=new THREE.InstancedMesh(armGeo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),1440);
+const dummy=new THREE.Object3D(), palette=[0x19c8df,0xf2f5ff,0xff405c,0xf5b942,0x68d391,0x9a83ff,0xe7edf5];
+let crowdIndex=0,armIndex=0;
+for(const side of [-1,1]){
+  for(let row=0;row<8;row++){
+    const z0=-42+row*11;
+    for(let n=0;n<45;n++){
+      const z=z0+(n%9)*1.15-4.6;
+      const x=side*(69.2+row*.88);
+      const y=3.25+row*1.05;
+      const color=palette[(n*7+row*3+(side>0?2:0))%palette.length];
+      dummy.position.set(x,y,z);dummy.rotation.set(0,side<0?Math.PI:0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();bodyInst.setMatrixAt(crowdIndex,dummy.matrix);bodyInst.setColorAt(crowdIndex,new THREE.Color(color));
+      dummy.position.set(x,y+.72,z);dummy.scale.set(1,1,1);dummy.updateMatrix();headInst.setMatrixAt(crowdIndex,dummy.matrix);
+      // Two raised cheering arms per spectator
+      for(const armSide of [-1,1]){
+        dummy.position.set(x+armSide*.34,y+.43,z);dummy.rotation.set(0,0,armSide*.55);dummy.scale.set(1,1,1);dummy.updateMatrix();armInst.setMatrixAt(armIndex,dummy.matrix);armInst.setColorAt(armIndex,new THREE.Color(color));armIndex++;
+      }
+      crowdIndex++;
+    }
+  }
+}
+bodyInst.count=crowdIndex;headInst.count=crowdIndex;armInst.count=armIndex;
+bodyInst.instanceMatrix.needsUpdate=true;headInst.instanceMatrix.needsUpdate=true;armInst.instanceMatrix.needsUpdate=true;
+scene.add(bodyInst,headInst,armInst);
 // Tower, lights and city skyline
 block(75,17,-12,9,34,9,glass);for(let y=3;y<32;y+=4)block(75,y,-7.35,7,.28,.2,edge);
 const towerMat=new THREE.MeshStandardMaterial({color:0x26384c,roughness:.65});for(let i=0;i<95;i++){const a=i*2.399,r=115+(i%5)*12,x=Math.cos(a)*r,z=Math.sin(a)*r,h=8+(i*17%35);block(x,h/2,z,5+ i%4,h,5+ i%3,towerMat);if(i%3===0){const lamp=new THREE.PointLight(0x20cfff,9,24);lamp.position.set(x,h+2,z);scene.add(lamp)}}
