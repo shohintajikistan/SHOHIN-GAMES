@@ -23,7 +23,7 @@ catch(firstError) {
 }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x050914);scene.fog=new THREE.FogExp2(0x08111f,.012);
 const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,900);camera.position.set(0,72,118);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9bcfff,0x111725,2.0));
 const moon=new THREE.DirectionalLight(0xb8d9ff,2.3);moon.position.set(-50,90,30);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);scene.add(moon);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x101a27,roughness:.92}));ground.rotation.x=-Math.PI/2;ground.position.y=-.65;ground.receiveShadow=true;scene.add(ground);
@@ -83,8 +83,8 @@ bodyInst.instanceMatrix.needsUpdate=true;headInst.instanceMatrix.needsUpdate=tru
 scene.add(bodyInst,headInst,armInst);
 // Tower, lights and city skyline
 block(75,17,-12,9,34,9,glass);for(let y=3;y<32;y+=4)block(75,y,-7.35,7,.28,.2,edge);
-const towerMat=new THREE.MeshStandardMaterial({color:0x26384c,roughness:.65});for(let i=0;i<95;i++){const a=i*2.399,r=115+(i%5)*12,x=Math.cos(a)*r,z=Math.sin(a)*r,h=8+(i*17%35);block(x,h/2,z,5+ i%4,h,5+ i%3,towerMat);if(i%3===0){const lamp=new THREE.PointLight(0x20cfff,9,24);lamp.position.set(x,h+2,z);scene.add(lamp)}}
-for(let i=0;i<34;i++){const a=i/34*Math.PI*2,p=path.getPointAt(a);const pole=block(p.x+Math.cos(a)*11,5,p.z+Math.sin(a)*11,.35,10,.35,white);const l=new THREE.PointLight(0x54dfff,18,30);l.position.set(p.position?.x??pole.position.x,10,pole.position.z);scene.add(l)}
+const towerMat=new THREE.MeshStandardMaterial({color:0x26384c,roughness:.65});for(let i=0;i<95;i++){const a=i*2.399,r=115+(i%5)*12,x=Math.cos(a)*r,z=Math.sin(a)*r,h=8+(i*17%35);block(x,h/2,z,5+ i%4,h,5+ i%3,towerMat);if(i%3===0){if(i%16===0){const lamp=new THREE.PointLight(0x20cfff,5,18);lamp.position.set(x,h+2,z);scene.add(lamp)}}}
+for(let i=0;i<34;i++){const a=i/34*Math.PI*2,p=path.getPointAt(a);const pole=block(p.x+Math.cos(a)*11,5,p.z+Math.sin(a)*11,.35,10,.35,white);if(i%6===0){const l=new THREE.PointLight(0x54dfff,7,22);l.position.set(pole.position.x,10,pole.position.z);scene.add(l)}}
 // Start gantry
 block(0,9,-44,31,1,2,white);for(let x=-13;x<=13;x+=2){block(x,7,-44,.45,3,.6,x%4===0?red:edge)}
 // decorative trackside trees
@@ -154,5 +154,5 @@ for(let i=0;i<4;i++){
   flag.position.set(-49+i*34,9,-27);scene.add(flag);
 }
 let down=false,px=0,py=0,rot=0,tilt=0;renderer.domElement.addEventListener('pointerdown',e=>{down=true;px=e.clientX;py=e.clientY});addEventListener('pointerup',()=>down=false);addEventListener('pointermove',e=>{if(!down)return;rot-=(e.clientX-px)*.004;tilt=Math.max(-.25,Math.min(.55,tilt+(e.clientY-py)*.003));px=e.clientX;py=e.clientY});
-let auto=0;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();if(!down)auto+=.00035;const a=rot+auto;camera.position.set(Math.sin(a)*128,72+tilt*50,Math.cos(a)*128);camera.lookAt(0,0,0);startLampMats.forEach((m,i)=>{m.emissiveIntensity=(Math.floor(elapsed*2)%7===i)?2.8:.18;});renderer.render(scene,camera)}animate();clearTimeout(loadTimer);document.getElementById('loading').remove();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+let auto=0;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();if(!down)auto+=.00035;const a=rot+auto;camera.position.set(Math.sin(a)*128,72+tilt*50,Math.cos(a)*128);camera.lookAt(0,0,0);startLampMats.forEach((m,i)=>{m.emissiveIntensity=(Math.floor(elapsed*2)%7===i)?2.8:.18;});renderer.render(scene,camera)}animate();clearTimeout(loadTimer);document.getElementById('loading').remove();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15))});
 </script></body></html>
