@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#050914"><title>SHOHIN GAMES — Apex Circuit</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050914;color:#eef6ff;font-family:system-ui,Arial}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#020713b8,transparent 26%,transparent 70%,#020713b8)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:900;letter-spacing:.22em;color:#78edff;font-size:11px}.name{font-size:clamp(25px,6vw,48px);font-weight:950;letter-spacing:-.06em;line-height:1;margin-top:8px}.sub{font-size:10px;letter-spacing:.2em;color:#a7bbd3;margin-top:8px}.pill{border:1px solid #70eaff70;background:#071525b8;border-radius:99px;padding:9px 12px;font-size:10px;color:#8cf2ff}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.stats{display:flex;gap:8px}.stat{background:#071525bd;border:1px solid #ffffff24;border-radius:12px;padding:9px 12px;min-width:72px}.stat b{display:block;font-size:18px}.stat small{font-size:9px;color:#9bb1c9;letter-spacing:.13em}.hint{font-size:10px;color:#b5c9df;text-align:right;max-width:150px}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#050914;z-index:3;color:#83eaff;letter-spacing:.2em;font-size:12px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9cce4;color:#173047;font-family:system-ui,Arial}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#eaf6ffb8,transparent 25%,transparent 72%,#eaf6ffb8)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:900;letter-spacing:.22em;color:#075a78;font-size:11px}.name{font-size:clamp(25px,6vw,48px);font-weight:950;letter-spacing:-.06em;line-height:1;margin-top:8px}.sub{font-size:10px;letter-spacing:.2em;color:#36566d;margin-top:8px}.pill{border:1px solid #70eaff70;background:#f4fbffdc;border-radius:99px;padding:9px 12px;font-size:10px;color:#075a78}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.stats{display:flex;gap:8px}.stat{background:#f4fbffdf;border:1px solid #31546a35;border-radius:12px;padding:9px 12px;min-width:72px}.stat b{display:block;font-size:18px}.stat small{font-size:9px;color:#36566d;letter-spacing:.13em}.hint{font-size:10px;color:#24445a;text-align:right;max-width:150px}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#eaf6ff;z-index:3;color:#075a78;letter-spacing:.2em;font-size:12px}
 </style></head>
-<body><div id="loading">BUILDING APEX CIRCUIT…</div><div id="hud"><div class="top"><div><div class="brand">SHOHIN ENGINE · RACING WORLD</div><div class="name">APEX<br>CIRCUIT</div><div class="sub">NIGHT GRAND PRIX · LIVE RACE VENUE</div></div><div class="pill">LIVE STADIUM · 3D</div></div><div class="bottom"><div class="stats"><div class="stat"><b>4.8 KM</b><small>TRACK</small></div><div class="stat"><b>18</b><small>CORNERS</small></div><div class="stat"><b>01</b><small>LAYOUT</small></div></div><div class="hint">Проведи пальцем, чтобы осмотреть арену</div></div></div>
+<body><div id="loading">BUILDING APEX CIRCUIT…</div><div id="hud"><div class="top"><div><div class="brand">SHOHIN ENGINE · RACING WORLD</div><div class="name">APEX<br>CIRCUIT</div><div class="sub">DAY GRAND PRIX · FULL STADIUM VIEW</div></div><div class="pill">DAYLIGHT · 360° VIEW</div></div><div class="bottom"><div class="stats"><div class="stat"><b>4.8 KM</b><small>TRACK</small></div><div class="stat"><b>18</b><small>CORNERS</small></div><div class="stat"><b>01</b><small>LAYOUT</small></div></div><div class="hint">Проведи пальцем, чтобы осмотреть арену</div></div></div>
 <script>
 const loader=document.getElementById('loading');
 let loadTimer=setTimeout(()=>{loader.innerHTML='3D ЗАГРУЗКА ЗАНЯЛА СЛИШКОМ МНОГО ВРЕМЕНИ<br><small style="letter-spacing:0;font-size:12px">Проверь интернет и обнови страницу</small>';},18000);
@@ -21,13 +21,13 @@ catch(firstError) {
   try { THREE=await import('https://unpkg.com/three@0.161.0/build/three.module.js'); }
   catch(secondError) { showLoadError(secondError.message||firstError.message||'Three.js CDN недоступен'); throw secondError; }
 }
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x050914);scene.fog=new THREE.FogExp2(0x08111f,.012);
-const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,900);camera.position.set(0,72,118);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc9e5);scene.fog=new THREE.FogExp2(0xb9d8e9,.0028);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,1400);camera.position.set(0,112,175);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9bcfff,0x111725,2.0));
-const moon=new THREE.DirectionalLight(0xb8d9ff,2.3);moon.position.set(-50,90,30);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);scene.add(moon);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x101a27,roughness:.92}));ground.rotation.x=-Math.PI/2;ground.position.y=-.65;ground.receiveShadow=true;scene.add(ground);
-const asphalt=new THREE.MeshStandardMaterial({color:0x202a36,roughness:.82}),edge=new THREE.MeshStandardMaterial({color:0x11cfe5,emissive:0x087c9c,emissiveIntensity:1.2}),white=new THREE.MeshStandardMaterial({color:0xeaf4ff}),red=new THREE.MeshStandardMaterial({color:0xff334f,emissive:0x661020,emissiveIntensity:.4});
+scene.add(new THREE.HemisphereLight(0xe8f6ff,0x526b45,2.25));
+const moon=new THREE.DirectionalLight(0xfff1d2,3.0);moon.position.set(-70,130,65);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);scene.add(moon);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStandardMaterial({color:0x638653,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.65;ground.receiveShadow=true;scene.add(ground);
+const asphalt=new THREE.MeshStandardMaterial({color:0x343b43,roughness:.9}),edge=new THREE.MeshStandardMaterial({color:0x11cfe5,emissive:0x087c9c,emissiveIntensity:1.2}),white=new THREE.MeshStandardMaterial({color:0xeaf4ff}),red=new THREE.MeshStandardMaterial({color:0xff334f,emissive:0x661020,emissiveIntensity:.4});
 const curvePts=[];for(let i=0;i<160;i++){const a=i/160*Math.PI*2;const r=1+0.16*Math.sin(3*a)+.08*Math.cos(5*a);curvePts.push(new THREE.Vector3(Math.cos(a)*48*r,0,Math.sin(a)*34*r));}
 const path=new THREE.CatmullRomCurve3(curvePts,true,'catmullrom',0.5);const pts=path.getPoints(600);
 function safePoint(u){try{const p=path.getPointAt(Math.max(0,Math.min(1,u)));return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)?p:new THREE.Vector3(0,0,0)}catch(e){return new THREE.Vector3(0,0,0)}}
@@ -43,7 +43,7 @@ for(let side of [-1,1]){for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=Math.cos(a)
 for(let i=0;i<14;i++){const x=-70+i*10;block(x,3,55,8,6,14,glass);block(x,6.2,55,8,.35,14,edge)}
 // Live grandstands and procedural spectators (instanced for mobile performance)
 const standMat=new THREE.MeshStandardMaterial({color:0x26384b,roughness:.82});
-const seatMat=new THREE.MeshStandardMaterial({color:0x182b40,roughness:.75});
+const seatMat=new THREE.MeshStandardMaterial({color:0x536c7b,roughness:.75});
 for(const side of [-1,1]){
   // stepped grandstand platforms facing the circuit
   for(let row=0;row<8;row++){
@@ -85,9 +85,9 @@ bodyInst.instanceMatrix.needsUpdate=true;headInst.instanceMatrix.needsUpdate=tru
 scene.add(bodyInst,headInst,armInst);
 scene.add(bodyInst,headInst,armInst);
 // FULL 360-DEGREE GRAND PRIX BOWL: continuous multi-tier stadium around the circuit
-const bowlConcrete=new THREE.MeshStandardMaterial({color:0x34485d,roughness:.86});
-const bowlDark=new THREE.MeshStandardMaterial({color:0x101e30,roughness:.8});
-const bowlGlass=new THREE.MeshStandardMaterial({color:0x16364c,metalness:.55,roughness:.25,emissive:0x061b2b});
+const bowlConcrete=new THREE.MeshStandardMaterial({color:0x8999a5,roughness:.86});
+const bowlDark=new THREE.MeshStandardMaterial({color:0x435565,roughness:.8});
+const bowlGlass=new THREE.MeshStandardMaterial({color:0x7196aa,metalness:.25,roughness:.38,emissive:0x061b2b});
 const bowlTrim=new THREE.MeshStandardMaterial({color:0x16d9f2,emissive:0x087b99,emissiveIntensity:1.1});
 const bowlSegments=120,bowlRows=12;
 for(let row=0;row<bowlRows;row++){
@@ -135,7 +135,7 @@ for(let seg=0;seg<96;seg++){
 // Four giant stadium floodlight pylons at the outer corners
 for(const [x,z] of [[-103,-78],[103,-78],[-103,78],[103,78]]){
   block(x,17,z,2,34,2,bowlDark);
-  const flood=new THREE.PointLight(0x9deaff,34,78);flood.position.set(x,31,z);scene.add(flood);
+  const flood=new THREE.PointLight(0xfff2d0,2,42);flood.position.set(x,31,z);scene.add(flood);
 }
 
 // Tower, lights and city skyline
@@ -145,9 +145,9 @@ for(let i=0;i<34;i++){const a=i/34*Math.PI*2,p=safePoint(a);const pole=block(p.x
 // Start gantry
 block(0,9,-44,31,1,2,white);for(let x=-13;x<=13;x+=2){block(x,7,-44,.45,3,.6,x%4===0?red:edge)}
 // decorative trackside trees
-const trunk=new THREE.MeshStandardMaterial({color:0x42382f}),leaf=new THREE.MeshStandardMaterial({color:0x123e3c,roughness:1});for(let i=0;i<70;i++){const a=i/70*Math.PI*2,p=safePoint(a),t=safeTangent(a),x=p.x+t.z*17,z=p.z-t.x*17;const b=block(x,1.4,z,.65,2.8,.65,trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(2.5,7,7),leaf);crown.position.set(x,5,z);crown.castShadow=true;scene.add(crown)}
+const trunk=new THREE.MeshStandardMaterial({color:0x42382f}),leaf=new THREE.MeshStandardMaterial({color:0x376b3d,roughness:1});for(let i=0;i<70;i++){const a=i/70*Math.PI*2,p=safePoint(a),t=safeTangent(a),x=p.x+t.z*17,z=p.z-t.x*17;const b=block(x,1.4,z,.65,2.8,.65,trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(2.5,7,7),leaf);crown.position.set(x,5,z);crown.castShadow=true;scene.add(crown)}
 // Pit lane, pit boxes and detailed start/finish grid (no cars yet)
-const pitAsphalt=new THREE.MeshStandardMaterial({color:0x303b49,roughness:.9});
+const pitAsphalt=new THREE.MeshStandardMaterial({color:0x555e65,roughness:.9});
 const pitLine=new THREE.MeshStandardMaterial({color:0xf3f7ff,emissive:0x445566,emissiveIntensity:.25});
 const pitGlow=new THREE.MeshStandardMaterial({color:0x13d9ef,emissive:0x087d9a,emissiveIntensity:1.3});
 const pitRoad=new THREE.Mesh(new THREE.BoxGeometry(88,.12,8),pitAsphalt);pitRoad.position.set(-4,-.28,-31);pitRoad.receiveShadow=true;scene.add(pitRoad);
@@ -174,7 +174,7 @@ for(let i=0;i<24;i++){
   tile.position.set(-7.2+(i%12)*1.25,-.13,-44+(i<12?-.45:.45));scene.add(tile);
 }
 // Trackside safety barriers following the circuit
-const barrierMat=new THREE.MeshStandardMaterial({color:0x344557,metalness:.35,roughness:.62});
+const barrierMat=new THREE.MeshStandardMaterial({color:0x71808a,metalness:.2,roughness:.7});
 const barrierAccent=new THREE.MeshStandardMaterial({color:0xff4059,emissive:0x641020,emissiveIntensity:.55});
 for(let i=0;i<180;i++){
   const u=i/180,p=safePoint(u),t=safeTangent(u),nx=-t.z,nz=t.x;
@@ -211,5 +211,5 @@ for(let i=0;i<4;i++){
   flag.position.set(-49+i*34,9,-27);scene.add(flag);
 }
 let down=false,px=0,py=0,rot=0,tilt=0;renderer.domElement.addEventListener('pointerdown',e=>{down=true;px=e.clientX;py=e.clientY});addEventListener('pointerup',()=>down=false);addEventListener('pointermove',e=>{if(!down)return;rot-=(e.clientX-px)*.004;tilt=Math.max(-.25,Math.min(.55,tilt+(e.clientY-py)*.003));px=e.clientX;py=e.clientY});
-let auto=0;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();if(!down)auto+=.00035;const a=rot+auto;camera.position.set(Math.sin(a)*128,72+tilt*50,Math.cos(a)*128);camera.lookAt(0,0,0);startLampMats.forEach((m,i)=>{m.emissiveIntensity=(Math.floor(elapsed*2)%7===i)?2.8:.18;});renderer.render(scene,camera)}animate();clearTimeout(loadTimer);document.getElementById('loading').remove();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15))});
+let auto=0;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();if(!down)auto+=.00035;const a=rot+auto;camera.position.set(Math.sin(a)*188,112+tilt*42,Math.cos(a)*188);camera.lookAt(0,4,0);startLampMats.forEach((m,i)=>{m.emissiveIntensity=(Math.floor(elapsed*2)%7===i)?2.8:.18;});renderer.render(scene,camera)}animate();clearTimeout(loadTimer);document.getElementById('loading').remove();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15))});
 </script></body></html>
