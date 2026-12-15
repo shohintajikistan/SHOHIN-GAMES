@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9cce4;color:#173047;font-family:system-ui,Arial}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#eaf6ffb8,transparent 25%,transparent 72%,#eaf6ffb8)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:900;letter-spacing:.22em;color:#075a78;font-size:11px}.name{font-size:clamp(25px,6vw,48px);font-weight:950;letter-spacing:-.06em;line-height:1;margin-top:8px}.sub{font-size:10px;letter-spacing:.2em;color:#36566d;margin-top:8px}.pill{border:1px solid #70eaff70;background:#f4fbffdc;border-radius:99px;padding:9px 12px;font-size:10px;color:#075a78}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.stats{display:flex;gap:8px}.stat{background:#f4fbffdf;border:1px solid #31546a35;border-radius:12px;padding:9px 12px;min-width:72px}.stat b{display:block;font-size:18px}.stat small{font-size:9px;color:#36566d;letter-spacing:.13em}.hint{font-size:10px;color:#24445a;text-align:right;max-width:150px}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#eaf6ff;z-index:3;color:#075a78;letter-spacing:.2em;font-size:12px}
 </style></head>
-<body><div id="loading">BUILDING APEX CIRCUIT…</div><div id="hud"><div class="top"><div><div class="brand">SHOHIN ENGINE · RACING WORLD</div><div class="name">APEX<br>CIRCUIT</div><div class="sub">DAY GRAND PRIX · MEGA STADIUM · WIDE CIRCUIT</div></div><div class="pill">MEGA ARENA · 360° VIEW</div></div><div class="bottom"><div class="stats"><div class="stat"><b>4.8 KM</b><small>TRACK</small></div><div class="stat"><b>18</b><small>CORNERS</small></div><div class="stat"><b>01</b><small>LAYOUT</small></div></div><div class="hint">Проведи пальцем — осмотри огромную арену</div></div></div>
+<body><div id="loading">BUILDING APEX CIRCUIT…</div><div id="hud"><div class="top"><div><div class="brand">SHOHIN ENGINE · RACING WORLD</div><div class="name">APEX<br>CIRCUIT</div><div class="sub">DAY GRAND PRIX · MEGA STADIUM · WIDE CIRCUIT</div></div><div class="pill">MEGA ARENA · 360° VIEW</div></div><div class="bottom"><div class="stats"><div class="stat"><b>40 KM</b><small>ONE LAP</small></div><div class="stat"><b>18</b><small>CORNERS</small></div><div class="stat"><b>01</b><small>LAYOUT</small></div></div><div class="hint">Проведи пальцем — осмотри огромную арену</div></div></div>
 <script>
 const loader=document.getElementById('loading');
 let loadTimer=setTimeout(()=>{loader.innerHTML='3D ЗАГРУЗКА ЗАНЯЛА СЛИШКОМ МНОГО ВРЕМЕНИ<br><small style="letter-spacing:0;font-size:12px">Проверь интернет и обнови страницу</small>';},18000);
@@ -22,7 +22,8 @@ catch(firstError) {
   catch(secondError) { showLoadError(secondError.message||firstError.message||'Three.js CDN недоступен'); throw secondError; }
 }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc9e5);scene.fog=new THREE.FogExp2(0xb9d8e9,.0028);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,1400);camera.position.set(0,112,175);
+const WORLD_SCALE=40/4.8;
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,14000);camera.position.set(0,112,175);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe8f6ff,0x526b45,2.25));
 const moon=new THREE.DirectionalLight(0xfff1d2,3.0);moon.position.set(-70,130,65);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);scene.add(moon);
@@ -230,21 +231,27 @@ for(let i=0;i<4;i++){
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(5,2.7,8,4),new THREE.MeshStandardMaterial({color:flagMats[i],side:THREE.DoubleSide,roughness:.75}));
   flag.position.set(-49+i*34,9,-27);scene.add(flag);
 }
+// Scale the complete circuit and stadium together to represent the agreed 40 km lap.
+const worldGroup=new THREE.Group();
+for(const child of [...scene.children]){scene.remove(child);worldGroup.add(child);}
+worldGroup.scale.setScalar(WORLD_SCALE);scene.add(worldGroup);
+scene.fog.density/=WORLD_SCALE;
+scene.traverse(o=>{if(o.isPointLight&&o.distance>0)o.distance*=WORLD_SCALE;});
 // Touch-friendly orbit camera: one finger rotates, pinch zooms, wheel zooms.
-let down=false,px=0,py=0,rot=0,tilt=0,distance=330;
+let down=false,px=0,py=0,rot=0,tilt=0,distance=330*WORLD_SCALE;
 const pointers=new Map();
 renderer.domElement.style.touchAction='none';
 renderer.domElement.addEventListener('pointerdown',e=>{e.preventDefault();renderer.domElement.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){down=true;px=e.clientX;py=e.clientY;}});
 renderer.domElement.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pointers.size===1&&down){rot-=(e.clientX-px)*.005;tilt=Math.max(-.35,Math.min(.8,tilt+(e.clientY-py)*.0035));px=e.clientX;py=e.clientY;}
- else if(pointers.size===2){const arr=[...pointers.values()];const d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);if(renderer._pinchDistance)distance=Math.max(185,Math.min(520,distance-(d-renderer._pinchDistance)*.52));renderer._pinchDistance=d;}
+ else if(pointers.size===2){const arr=[...pointers.values()];const d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);if(renderer._pinchDistance)distance=Math.max(185*WORLD_SCALE,Math.min(520*WORLD_SCALE,distance-(d-renderer._pinchDistance)*.52));renderer._pinchDistance=d;}
 });
 function releasePointer(e){pointers.delete(e.pointerId);if(pointers.size<2)renderer._pinchDistance=0;if(!pointers.size)down=false;else{const p=[...pointers.values()][0];px=p.x;py=p.y;down=true;}}
 renderer.domElement.addEventListener('pointerup',releasePointer);renderer.domElement.addEventListener('pointercancel',releasePointer);
-renderer.domElement.addEventListener('wheel',e=>{distance=Math.max(185,Math.min(520,distance+e.deltaY*.14));},{passive:true});
+renderer.domElement.addEventListener('wheel',e=>{distance=Math.max(185*WORLD_SCALE,Math.min(520*WORLD_SCALE,distance+e.deltaY*.14));},{passive:true});
 let auto=0,frame=0;const clock=new THREE.Clock();const crowdDummy=new THREE.Object3D();
 function animate(){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();frame++;if(!down&&pointers.size===0)auto+=.00022;const a=rot+auto;
- const horizontal=Math.cos(tilt)*distance;camera.position.set(Math.sin(a)*horizontal,Math.max(48,Math.min(205,Math.sin(tilt)*distance+105)),Math.cos(a)*horizontal);camera.lookAt(0,4,0);
+ const horizontal=Math.cos(tilt)*distance;camera.position.set(Math.sin(a)*horizontal,Math.max(48*WORLD_SCALE,Math.min(205*WORLD_SCALE,Math.sin(tilt)*distance+105*WORLD_SCALE)),Math.cos(a)*horizontal);camera.lookAt(0,4*WORLD_SCALE,0);
  // Crowd cheers: hundreds of arms wave and spectators bounce gently.
  if(frame%4===0){for(let i=0;i<armIndex;i++){const side=i%2===0?-1:1,person=Math.floor(i/2),row=Math.floor(person/45)%8;const phase=elapsed*3.2+(person%19)*.37;const x=side*(69.2+row*.88)+(i%2===0?-.34:.34);const z=-42+row*11+(person%45%9)*1.15-4.6;const y=3.25+row*1.05+.43+Math.abs(Math.sin(phase))*.22;crowdDummy.position.set(x,y,z);crowdDummy.rotation.set(0,0,side*(.55+Math.sin(phase)*.48));crowdDummy.scale.set(1,1,1);crowdDummy.updateMatrix();armInst.setMatrixAt(i,crowdDummy.matrix);}armInst.instanceMatrix.needsUpdate=true;}
  startLampMats.forEach((m,i)=>{m.emissiveIntensity=(Math.floor(elapsed*2)%7===i)?2.8:.18;});renderer.render(scene,camera)}
