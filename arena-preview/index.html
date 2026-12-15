@@ -210,7 +210,8 @@ carPart(new THREE.BoxGeometry(.18,.8,.16),carbon,.94,1.42,-2.82);
 carPart(new THREE.BoxGeometry(2.25,.16,.42),carbon,0,1.45,-2.83);
 carPart(new THREE.BoxGeometry(.28,.08,.9),carbon,0,.56,2.72);
 car.position.set(0,0,-40.5);car.rotation.y=Math.PI/2;scene.add(car);
-\n// Pit lane, pit boxes and detailed start/finish grid (first car added)
+
+// Pit lane, pit boxes and detailed start/finish grid (first car added)
 const pitAsphalt=new THREE.MeshStandardMaterial({color:0x555e65,roughness:.9});
 const pitLine=new THREE.MeshStandardMaterial({color:0xf3f7ff,emissive:0x445566,emissiveIntensity:.25});
 const pitGlow=new THREE.MeshStandardMaterial({color:0x13d9ef,emissive:0x087d9a,emissiveIntensity:1.3});
