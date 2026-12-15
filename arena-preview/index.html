@@ -83,7 +83,6 @@ for(const side of [-1,1]){
 bodyInst.count=crowdIndex;headInst.count=crowdIndex;armInst.count=armIndex;
 bodyInst.instanceMatrix.needsUpdate=true;headInst.instanceMatrix.needsUpdate=true;armInst.instanceMatrix.needsUpdate=true;
 scene.add(bodyInst,headInst,armInst);
-scene.add(bodyInst,headInst,armInst);
 // FULL 360-DEGREE GRAND PRIX BOWL: continuous multi-tier stadium around the circuit
 const bowlConcrete=new THREE.MeshStandardMaterial({color:0x8999a5,roughness:.86});
 const bowlDark=new THREE.MeshStandardMaterial({color:0x435565,roughness:.8});
@@ -210,6 +209,23 @@ for(let i=0;i<4;i++){
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(5,2.7,8,4),new THREE.MeshStandardMaterial({color:flagMats[i],side:THREE.DoubleSide,roughness:.75}));
   flag.position.set(-49+i*34,9,-27);scene.add(flag);
 }
-let down=false,px=0,py=0,rot=0,tilt=0;renderer.domElement.addEventListener('pointerdown',e=>{down=true;px=e.clientX;py=e.clientY});addEventListener('pointerup',()=>down=false);addEventListener('pointermove',e=>{if(!down)return;rot-=(e.clientX-px)*.004;tilt=Math.max(-.25,Math.min(.55,tilt+(e.clientY-py)*.003));px=e.clientX;py=e.clientY});
-let auto=0;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();if(!down)auto+=.00035;const a=rot+auto;camera.position.set(Math.sin(a)*188,112+tilt*42,Math.cos(a)*188);camera.lookAt(0,4,0);startLampMats.forEach((m,i)=>{m.emissiveIntensity=(Math.floor(elapsed*2)%7===i)?2.8:.18;});renderer.render(scene,camera)}animate();clearTimeout(loadTimer);document.getElementById('loading').remove();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15))});
+// Touch-friendly orbit camera: one finger rotates, pinch zooms, wheel zooms.
+let down=false,px=0,py=0,rot=0,tilt=0,distance=265;
+const pointers=new Map();
+renderer.domElement.style.touchAction='none';
+renderer.domElement.addEventListener('pointerdown',e=>{e.preventDefault();renderer.domElement.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){down=true;px=e.clientX;py=e.clientY;}});
+renderer.domElement.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1&&down){rot-=(e.clientX-px)*.005;tilt=Math.max(-.35,Math.min(.8,tilt+(e.clientY-py)*.0035));px=e.clientX;py=e.clientY;}
+ else if(pointers.size===2){const arr=[...pointers.values()];const d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);if(renderer._pinchDistance)distance=Math.max(150,Math.min(390,distance-(d-renderer._pinchDistance)*.42));renderer._pinchDistance=d;}
+});
+function releasePointer(e){pointers.delete(e.pointerId);if(pointers.size<2)renderer._pinchDistance=0;if(!pointers.size)down=false;else{const p=[...pointers.values()][0];px=p.x;py=p.y;down=true;}}
+renderer.domElement.addEventListener('pointerup',releasePointer);renderer.domElement.addEventListener('pointercancel',releasePointer);
+renderer.domElement.addEventListener('wheel',e=>{distance=Math.max(150,Math.min(390,distance+e.deltaY*.12));},{passive:true});
+let auto=0,frame=0;const clock=new THREE.Clock();const crowdDummy=new THREE.Object3D();
+function animate(){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();frame++;if(!down&&pointers.size===0)auto+=.00022;const a=rot+auto;
+ const horizontal=Math.cos(tilt)*distance;camera.position.set(Math.sin(a)*horizontal,Math.max(48,Math.min(205,Math.sin(tilt)*distance+105)),Math.cos(a)*horizontal);camera.lookAt(0,4,0);
+ // Crowd cheers: hundreds of arms wave and spectators bounce gently.
+ if(frame%4===0){for(let i=0;i<armIndex;i++){const side=i%2===0?-1:1,person=Math.floor(i/2),row=Math.floor(person/45)%8;const phase=elapsed*3.2+(person%19)*.37;const x=side*(69.2+row*.88)+(i%2===0?-.34:.34);const z=-42+row*11+(person%45%9)*1.15-4.6;const y=3.25+row*1.05+.43+Math.abs(Math.sin(phase))*.22;crowdDummy.position.set(x,y,z);crowdDummy.rotation.set(0,0,side*(.55+Math.sin(phase)*.48));crowdDummy.scale.set(1,1,1);crowdDummy.updateMatrix();armInst.setMatrixAt(i,crowdDummy.matrix);}armInst.instanceMatrix.needsUpdate=true;}
+ startLampMats.forEach((m,i)=>{m.emissiveIntensity=(Math.floor(elapsed*2)%7===i)?2.8:.18;});renderer.render(scene,camera)}
+animate();clearTimeout(loadTimer);document.getElementById('loading').remove();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15))});
 </script></body></html>
