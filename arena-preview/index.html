@@ -83,6 +83,61 @@ for(const side of [-1,1]){
 bodyInst.count=crowdIndex;headInst.count=crowdIndex;armInst.count=armIndex;
 bodyInst.instanceMatrix.needsUpdate=true;headInst.instanceMatrix.needsUpdate=true;armInst.instanceMatrix.needsUpdate=true;
 scene.add(bodyInst,headInst,armInst);
+scene.add(bodyInst,headInst,armInst);
+// FULL 360-DEGREE GRAND PRIX BOWL: continuous multi-tier stadium around the circuit
+const bowlConcrete=new THREE.MeshStandardMaterial({color:0x34485d,roughness:.86});
+const bowlDark=new THREE.MeshStandardMaterial({color:0x101e30,roughness:.8});
+const bowlGlass=new THREE.MeshStandardMaterial({color:0x16364c,metalness:.55,roughness:.25,emissive:0x061b2b});
+const bowlTrim=new THREE.MeshStandardMaterial({color:0x16d9f2,emissive:0x087b99,emissiveIntensity:1.1});
+const bowlSegments=120,bowlRows=12;
+for(let row=0;row<bowlRows;row++){
+  const rx=69+row*1.72,rz=51+row*1.34,level=1.7+row*.88;
+  for(let seg=0;seg<bowlSegments;seg++){
+    const a=seg/bowlSegments*Math.PI*2;
+    const x=Math.cos(a)*rx,z=Math.sin(a)*rz;
+    const tx=-Math.sin(a)*94,tz=Math.cos(a)*72;
+    const yaw=Math.atan2(-tz,tx);
+    const tier=block(x,level,z,5.35,1.05,3.35,bowlConcrete);tier.rotation.y=yaw;
+    const fascia=block(x,level+.58,z,5.25,.16,3.42,row%3===0?bowlTrim:bowlDark);fascia.rotation.y=yaw;
+  }
+}
+// Dense crowd distributed around the complete oval bowl (instanced for Android)
+const bowlCount=bowlSegments*bowlRows*2;
+const bowlBody=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.25,.58,3,5),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92}),bowlCount);
+const bowlHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(.19,6,5),new THREE.MeshStandardMaterial({color:0xffc99d,roughness:.9}),bowlCount);
+const bowlDummy=new THREE.Object3D(),bowlColors=[0x20cde4,0xf4f6ff,0xff465f,0xf4bd4a,0x69d69a,0x9c8aff,0xf08bc5];
+let bowlIndex=0;
+for(let row=0;row<bowlRows;row++){
+  const rx=69+row*1.72,rz=51+row*1.34,level=2.45+row*.88;
+  for(let seg=0;seg<bowlSegments;seg++){
+    const a=seg/bowlSegments*Math.PI*2;
+    for(let person=0;person<2;person++){
+      const da=(person-.5)*.012;
+      const x=Math.cos(a+da)*(rx+.5),z=Math.sin(a+da)*(rz+.5);
+      const color=bowlColors[(seg*3+row*5+person*2)%bowlColors.length];
+      bowlDummy.position.set(x,level,z);bowlDummy.rotation.set(0,a+Math.PI/2,0);bowlDummy.scale.set(1,1,1);bowlDummy.updateMatrix();
+      bowlBody.setMatrixAt(bowlIndex,bowlDummy.matrix);bowlBody.setColorAt(bowlIndex,new THREE.Color(color));
+      bowlDummy.position.set(x,level+.56,z);bowlDummy.updateMatrix();bowlHeads.setMatrixAt(bowlIndex,bowlDummy.matrix);bowlIndex++;
+    }
+  }
+}
+bowlBody.count=bowlIndex;bowlHeads.count=bowlIndex;bowlBody.instanceMatrix.needsUpdate=true;bowlHeads.instanceMatrix.needsUpdate=true;
+scene.add(bowlBody,bowlHeads);
+// Continuous outer concourse, illuminated roof ring and stadium portals
+for(let seg=0;seg<96;seg++){
+  const a=seg/96*Math.PI*2,rx=94,rz=72,x=Math.cos(a)*rx,z=Math.sin(a)*rz;
+  const tx=-Math.sin(a)*rx,tz=Math.cos(a)*rz,yaw=Math.atan2(-tz,tx);
+  const facade=block(x,8.2,z,6.4,8.5,4.2,bowlGlass);facade.rotation.y=yaw;
+  if(seg%4===0){const portal=block(x,4.3,z,2.2,4.5,4.5,bowlTrim);portal.rotation.y=yaw;}
+  const canopy=block(Math.cos(a)*91,14.3,Math.sin(a)*69,7.2,.65,6.5,bowlDark);canopy.rotation.y=yaw;
+  if(seg%6===0){const rim=block(Math.cos(a)*94,14.65,Math.sin(a)*72,5.5,.18,5.9,bowlTrim);rim.rotation.y=yaw;}
+}
+// Four giant stadium floodlight pylons at the outer corners
+for(const [x,z] of [[-103,-78],[103,-78],[-103,78],[103,78]]){
+  block(x,17,z,2,34,2,bowlDark);
+  const flood=new THREE.PointLight(0x9deaff,34,78);flood.position.set(x,31,z);scene.add(flood);
+}
+
 // Tower, lights and city skyline
 block(75,17,-12,9,34,9,glass);for(let y=3;y<32;y+=4)block(75,y,-7.35,7,.28,.2,edge);
 const towerMat=new THREE.MeshStandardMaterial({color:0x26384c,roughness:.65});for(let i=0;i<95;i++){const a=i*2.399,r=115+(i%5)*12,x=Math.cos(a)*r,z=Math.sin(a)*r,h=8+(i*17%35);block(x,h/2,z,5+ i%4,h,5+ i%3,towerMat);if(i%3===0){if(i%16===0){const lamp=new THREE.PointLight(0x20cfff,5,18);lamp.position.set(x,h+2,z);scene.add(lamp)}}}
