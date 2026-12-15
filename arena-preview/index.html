@@ -7,8 +7,20 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050914;color:#eef6ff;font-family:system-ui,Arial}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#020713b8,transparent 26%,transparent 70%,#020713b8)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:900;letter-spacing:.22em;color:#78edff;font-size:11px}.name{font-size:clamp(25px,6vw,48px);font-weight:950;letter-spacing:-.06em;line-height:1;margin-top:8px}.sub{font-size:10px;letter-spacing:.2em;color:#a7bbd3;margin-top:8px}.pill{border:1px solid #70eaff70;background:#071525b8;border-radius:99px;padding:9px 12px;font-size:10px;color:#8cf2ff}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.stats{display:flex;gap:8px}.stat{background:#071525bd;border:1px solid #ffffff24;border-radius:12px;padding:9px 12px;min-width:72px}.stat b{display:block;font-size:18px}.stat small{font-size:9px;color:#9bb1c9;letter-spacing:.13em}.hint{font-size:10px;color:#b5c9df;text-align:right;max-width:150px}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#050914;z-index:3;color:#83eaff;letter-spacing:.2em;font-size:12px}
 </style></head>
 <body><div id="loading">BUILDING APEX CIRCUIT…</div><div id="hud"><div class="top"><div><div class="brand">SHOHIN ENGINE · RACING WORLD</div><div class="name">APEX<br>CIRCUIT</div><div class="sub">NIGHT GRAND PRIX · CONCEPT ARENA</div></div><div class="pill">3D ARENA PREVIEW</div></div><div class="bottom"><div class="stats"><div class="stat"><b>4.8 KM</b><small>TRACK</small></div><div class="stat"><b>18</b><small>CORNERS</small></div><div class="stat"><b>01</b><small>LAYOUT</small></div></div><div class="hint">Проведи пальцем, чтобы осмотреть арену</div></div></div>
+<script>
+const loader=document.getElementById('loading');
+let loadTimer=setTimeout(()=>{loader.innerHTML='3D ЗАГРУЗКА ЗАНЯЛА СЛИШКОМ МНОГО ВРЕМЕНИ<br><small style="letter-spacing:0;font-size:12px">Проверь интернет и обнови страницу</small>';},18000);
+function showLoadError(message){clearTimeout(loadTimer);loader.innerHTML='НЕ УДАЛОСЬ ЗАПУСТИТЬ 3D<br><small style="letter-spacing:0;font-size:12px;max-width:85vw;text-align:center;display:block;margin:14px auto">'+String(message).slice(0,180)+'</small><button onclick="location.reload()" style="margin-top:18px;padding:12px 20px;border:1px solid #83eaff;background:#102438;color:#fff;border-radius:10px">ПОВТОРИТЬ</button>';}
+window.addEventListener('error',e=>showLoadError(e.message||'Ошибка браузера'));
+window.addEventListener('unhandledrejection',e=>showLoadError(e.reason?.message||e.reason||'Ошибка загрузки модуля'));
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+let THREE;
+try { THREE=await import('https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js'); }
+catch(firstError) {
+  try { THREE=await import('https://unpkg.com/three@0.161.0/build/three.module.js'); }
+  catch(secondError) { showLoadError(secondError.message||firstError.message||'Three.js CDN недоступен'); throw secondError; }
+}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x050914);scene.fog=new THREE.FogExp2(0x08111f,.012);
 const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,900);camera.position.set(0,72,118);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
@@ -38,5 +50,5 @@ const trunk=new THREE.MeshStandardMaterial({color:0x42382f}),leaf=new THREE.Mesh
 // parked show cars
 const carMat=new THREE.MeshStandardMaterial({color:0x14b9dc,metalness:.8,roughness:.2});for(let i=0;i<5;i++){const x=-23+i*11;block(x,.65,42,4.8,1.1,2.3,carMat);block(x,.95,42,2.2,.8,1.8,glass)}
 let down=false,px=0,py=0,rot=0,tilt=0;renderer.domElement.addEventListener('pointerdown',e=>{down=true;px=e.clientX;py=e.clientY});addEventListener('pointerup',()=>down=false);addEventListener('pointermove',e=>{if(!down)return;rot-=(e.clientX-px)*.004;tilt=Math.max(-.25,Math.min(.55,tilt+(e.clientY-py)*.003));px=e.clientX;py=e.clientY});
-let auto=0;function animate(){requestAnimationFrame(animate);if(!down)auto+=.00035;const a=rot+auto;camera.position.set(Math.sin(a)*128,72+tilt*50,Math.cos(a)*128);camera.lookAt(0,0,0);renderer.render(scene,camera)}animate();document.getElementById('loading').remove();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+let auto=0;function animate(){requestAnimationFrame(animate);if(!down)auto+=.00035;const a=rot+auto;camera.position.set(Math.sin(a)*128,72+tilt*50,Math.cos(a)*128);camera.lookAt(0,0,0);renderer.render(scene,camera)}animate();clearTimeout(loadTimer);document.getElementById('loading').remove();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 </script></body></html>
