@@ -29,14 +29,14 @@ input[type=range]{width:100%;accent-color:#ffcc59}
 <div id="game"></div>
 <div id="loading">SHOHIN FLIGHT · ПОДГОТОВКА МИРА…</div>
 <div id="top">
- <div class="panel"><div class="brand">SHOHIN FLIGHT</div><div class="muted">TAJIKISTAN · TAKEOFF / FREE FLIGHT</div></div>
+ <div class="panel"><div class="brand">SHOHIN FLIGHT</div><div class="muted">SHORT FLIGHT ZONE · EXPANDABLE</div></div>
  <div class="panel" id="stats">
   <div class="stat">СКОРОСТЬ<b><span id="speed">0</span> <small>км/ч</small></b></div>
   <div class="stat">ВЫСОТА<b><span id="alt">0</span> <small>м</small></b></div>
   <div class="stat">КУРС<b><span id="heading">000</span>°</b></div>
  </div>
 </div>
-<div id="help" class="panel">Взлёт: поставь газ на 100%, разгонись по полосе до 220 км/ч и потяни джойстик ВВЕРХ. Затем управляй наклоном и поворотом.</div>
+<div id="help" class="panel">Короткая тестовая зона полёта около 8 × 8 км. Взлёт: газ 100%, разгон до 220 км/ч, джойстик вверх. Позже расширим карту.</div>
 <div id="controls">
  <div id="stickWrap"><div id="stickBase"></div><div id="stick"></div></div>
  <div id="rightControls">
@@ -53,7 +53,7 @@ import * as THREE from 'three';
 const mount=document.getElementById('game');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c9ed);
-scene.fog=new THREE.Fog(0x91c9ed,6500,26000);
+scene.fog=new THREE.Fog(0x91c9ed,4200,12000);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,50000);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
@@ -70,7 +70,7 @@ function terrainHeight(x,z){
  h+=Math.sin(x*.0015)*Math.cos(z*.0012)*90+Math.sin((x+z)*.003)*35;
  return Math.max(0,h);
 }
-const size=18000,segments=180,geo=new THREE.PlaneGeometry(size,size,segments,segments);geo.rotateX(-Math.PI/2);
+const size=8000,segments=160,geo=new THREE.PlaneGeometry(size,size,segments,segments);geo.rotateX(-Math.PI/2);
 const pos=geo.attributes.position;
 const colors=[];
 for(let i=0;i<pos.count;i++){
@@ -82,8 +82,8 @@ for(let i=0;i<pos.count;i++){
 geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
 const land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));land.receiveShadow=true;scene.add(land);
 for(let i=0;i<24;i++){
- const a=i/24*Math.PI*2,r=6500+(i%4)*650,x=Math.cos(a)*r,z=Math.sin(a)*r;
- const height=1700+(i%5)*430;
+ const a=i/24*Math.PI*2,r=3000+(i%4)*350,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ const height=900+(i%5)*250;
  const g=new THREE.ConeGeometry(700+(i%3)*160,height,7,3);
  const m=new THREE.Mesh(g,rockMat);m.position.set(x,terrainHeight(x,z)+height*.48,z);m.rotation.y=i*.7;m.castShadow=true;scene.add(m);
  const cap=new THREE.Mesh(new THREE.ConeGeometry(250+(i%3)*65,height*.28,7,1),snowMat);
@@ -98,7 +98,7 @@ const terminal=new THREE.Mesh(new THREE.BoxGeometry(280,32,110),mat(0xb7c4c8,.65
 for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(95,38+i%2*22,100),mat(0xc1c8c4));b.position.set(-600-i*230,terrainHeight(-600-i*230,-400)+20,-400-i*280);scene.add(b);}
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
 for(let i=0;i<42;i++){
- const group=new THREE.Group();const x=(Math.random()-.5)*15000,z=(Math.random()-.5)*15000,y=2300+Math.random()*1700;
+ const group=new THREE.Group();const x=(Math.random()-.5)*8000,z=(Math.random()-.5)*8000,y=1500+Math.random()*1300;
  for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(90+Math.random()*100,10,8),cloudMat);puff.position.set((j-2)*125,Math.random()*55,Math.random()*80);puff.scale.y=.55;group.add(puff);}
  group.position.set(x,y,z);scene.add(group);
 }
