@@ -19,6 +19,12 @@
 #rightControls{display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto;min-width:145px}
 #throttleBox{width:88px;background:rgba(8,22,38,.78);padding:9px 8px;border-radius:13px;border:1px solid #ffffff55;font-size:11px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}#throttle{writing-mode:vertical-lr;direction:rtl;width:28px;height:92px;accent-color:#ffcc59;touch-action:pan-y}#rudder{display:flex;gap:6px}.controlBtn{border:1px solid #ffffff66;background:rgba(8,22,38,.78);color:#fff;border-radius:10px;padding:10px 12px;font-size:11px;font-weight:800;min-width:48px;touch-action:none}.controlBtn:active,.btn:active{background:#24618a}#stickWrap:after{content:"КРЕН / ТАНГАЖ";position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font-size:8px;white-space:nowrap;color:#fff;text-shadow:0 1px 4px #001}#stickBase:before{content:"+";position:absolute;inset:0;display:grid;place-items:center;color:#ffffff88;font-size:25px}#rightControls{flex-direction:row;align-items:end;gap:7px}#flightButtons{display:flex;flex-direction:column;gap:6px}.leverValue{font-size:15px;font-weight:900;color:#ffda82}
 .buttons{display:flex;gap:7px}.btn{border:1px solid #ffffff66;background:rgba(8,22,38,.72);color:white;border-radius:11px;padding:10px 12px;font-weight:700;font-size:11px;min-width:64px}
+#cockpitHud{position:absolute;left:50%;bottom:166px;transform:translateX(-50%);width:min(94vw,440px);display:none;grid-template-columns:1fr 1.15fr 1fr;gap:7px;pointer-events:none;z-index:3}
+.instrument{background:linear-gradient(145deg,rgba(5,17,30,.9),rgba(15,43,61,.82));border:1px solid #9dc6d766;border-radius:12px;padding:7px;text-align:center;box-shadow:0 5px 20px #00152266}
+.instrument small{display:block;font-size:9px;letter-spacing:1px;color:#a9c6d9}.instrument strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;color:#f7fbff}.instrument em{font-size:9px;color:#ffdc87;font-style:normal}
+#horizon{height:58px;margin:5px auto 2px;width:100%;max-width:115px;border-radius:50%;overflow:hidden;border:2px solid #d8e9f5;position:relative;background:linear-gradient(#3288b8 0 50%,#b58a54 50% 100%)}
+#horizonLine{position:absolute;left:-30%;top:50%;width:160%;height:2px;background:#fff;box-shadow:0 0 0 1px #172d3b;transform-origin:center}
+#horizonMark{position:absolute;left:50%;top:50%;width:34px;height:10px;transform:translate(-50%,-50%);border-top:2px solid #ffd66e;border-left:7px solid transparent;border-right:7px solid transparent;z-index:2}
 #message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#07192bd9;border:1px solid #ffffff55;padding:12px 16px;border-radius:12px;text-align:center;font-size:13px;display:none;max-width:85%}
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#6eacd5,#d5e8ee);color:#09243a;font-weight:800;letter-spacing:1px;z-index:5}
 @media(min-width:800px){#controls{padding:20px 28px}#stickWrap{width:150px;height:150px}#stick{left:48px;top:48px}#help{max-width:280px}}
@@ -42,6 +48,11 @@
   <div id="throttleBox"><b>ТЯГА</b><span class="leverValue" id="throttleLabel">65%</span><input id="throttle" type="range" min="0" max="100" value="65"></div>
   <div id="flightButtons"><div id="rudder"><button class="controlBtn" id="rudderL">◀ РУЛЬ</button><button class="controlBtn" id="rudderR">РУЛЬ ▶</button></div><button class="controlBtn" id="brake">ТОРМОЗ</button><div class="buttons"><button class="btn" id="cam">КАМЕРА</button><button class="btn" id="reset">СБРОС</button></div></div>
  </div>
+</div>
+<div id="cockpitHud">
+ <div class="instrument"><small>СКОРОСТЬ</small><strong id="cockpitSpeed">0</strong><em>КМ/Ч</em><div style="height:5px;background:#29465a;border-radius:5px;margin-top:8px;overflow:hidden"><div id="speedBar" style="height:100%;width:0;background:#ffcf69"></div></div></div>
+ <div class="instrument"><small>АВИАГОРИЗОНТ</small><div id="horizon"><div id="horizonLine"></div><div id="horizonMark"></div></div><em id="attitude">КРЕН 0° · ТАНГАЖ 0°</em></div>
+ <div class="instrument"><small>ВЫСОТА</small><strong id="cockpitAlt">0</strong><em>МЕТРОВ</em><div style="margin-top:7px;color:#9fc7df;font-size:10px">КУРС <b id="cockpitHeading">000°</b></div></div>
 </div>
 <div id="message"></div>
 <script type="importmap">
@@ -145,7 +156,7 @@ wrap.addEventListener('pointerdown',e=>{drag=true;pointer=e.pointerId;wrap.setPo
 wrap.addEventListener('pointermove',e=>{if(drag&&e.pointerId===pointer)setJoy(e);});
 function release(){drag=false;joy.x=0;joy.y=0;stick.style.transform='translate(0px,0px)';}
 wrap.addEventListener('pointerup',release);wrap.addEventListener('pointercancel',release);
-document.getElementById('cam').onclick=()=>{camMode=(camMode+1)%3;document.getElementById('cam').textContent=['КАМЕРА','КАБИНА','СВЕРХУ'][camMode];};
+document.getElementById('cam').onclick=()=>{camMode=(camMode+1)%3;document.getElementById('cam').textContent=['КАМЕРА','КАБИНА','СВЕРХУ'][camMode];document.getElementById('cockpitHud').style.display=camMode===1?'grid':'none';};
 document.getElementById('reset').onclick=()=>{plane.position.set(0,runway.position.y+10,620);speed=0;heading=0;pitch=0;roll=0;airborne=false;throttle.value=65;document.getElementById('throttleLabel').textContent='65%';};
 function holdButton(id,value){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();value(true);});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>value(false)));}
 holdButton('rudderL',v=>{rudder=v?-1:0;});holdButton('rudderR',v=>{rudder=v?1:0;});holdButton('brake',v=>{braking=v;});
@@ -181,7 +192,14 @@ function animate(now){
  else {target.set(plane.position.x,plane.position.y+430,plane.position.z+220);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(plane.position);}
  document.getElementById('speed').textContent=Math.round(speed);
  document.getElementById('alt').textContent=Math.round(altitude);
- document.getElementById('heading').textContent=String((Math.round(heading*180/Math.PI)+360)%360).padStart(3,'0');
+ const hdg=String((Math.round(heading*180/Math.PI)+360)%360).padStart(3,'0');
+ document.getElementById('heading').textContent=hdg;
+ document.getElementById('cockpitSpeed').textContent=Math.round(speed);
+ document.getElementById('cockpitAlt').textContent=Math.round(altitude);
+ document.getElementById('cockpitHeading').textContent=hdg+'°';
+ document.getElementById('speedBar').style.width=(Math.min(speed/850,1)*100)+'%';
+ document.getElementById('horizonLine').style.transform='rotate('+(-roll*180/Math.PI)+'deg) translateY('+(pitch*75)+'px)';
+ document.getElementById('attitude').textContent='КРЕН '+Math.round(roll*180/Math.PI)+'° · ТАНГАЖ '+Math.round(pitch*180/Math.PI)+'°';
  renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
