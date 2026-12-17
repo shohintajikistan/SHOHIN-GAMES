@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SHOHIN FLIGHT — Free Flight</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8ec5e8;font-family:system-ui,Arial;color:#fff;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:rgba(8,22,38,.66);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 11px;backdrop-filter:blur(8px);font-size:12px;box-shadow:0 4px 18px #17344a33}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:14px}.muted{opacity:.75;font-size:10px}
+#stats{display:flex;gap:10px;text-align:right} .stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+#help{position:absolute;top:76px;left:10px;max-width:220px;pointer-events:none}
+#controls{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:end;justify-content:space-between;gap:12px;pointer-events:none}
+#stickWrap{width:132px;height:132px;position:relative;pointer-events:auto;touch-action:none}
+#stickBase{position:absolute;inset:0;border-radius:50%;background:rgba(7,25,42,.36);border:1px solid #ffffff77;box-shadow:inset 0 0 22px #ffffff18}
+#stick{position:absolute;width:54px;height:54px;border-radius:50%;left:39px;top:39px;background:linear-gradient(145deg,#f5fbff,#7899b5);border:2px solid #fff;box-shadow:0 5px 14px #001a30aa}
+#rightControls{display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto;min-width:145px}
+#throttleBox{width:145px;background:rgba(8,22,38,.7);padding:8px 10px;border-radius:12px;border:1px solid #ffffff44;font-size:11px}
+input[type=range]{width:100%;accent-color:#ffcc59}
+.buttons{display:flex;gap:7px}.btn{border:1px solid #ffffff66;background:rgba(8,22,38,.72);color:white;border-radius:11px;padding:10px 12px;font-weight:700;font-size:11px;min-width:64px}
+#message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#07192bd9;border:1px solid #ffffff55;padding:12px 16px;border-radius:12px;text-align:center;font-size:13px;display:none;max-width:85%}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#6eacd5,#d5e8ee);color:#09243a;font-weight:800;letter-spacing:1px;z-index:5}
+@media(min-width:800px){#controls{padding:20px 28px}#stickWrap{width:150px;height:150px}#stick{left:48px;top:48px}#help{max-width:280px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="loading">SHOHIN FLIGHT · ПОДГОТОВКА МИРА…</div>
+<div id="top">
+ <div class="panel"><div class="brand">SHOHIN FLIGHT</div><div class="muted">TAJIKISTAN · TAKEOFF / FREE FLIGHT</div></div>
+ <div class="panel" id="stats">
+  <div class="stat">СКОРОСТЬ<b><span id="speed">0</span> <small>км/ч</small></b></div>
+  <div class="stat">ВЫСОТА<b><span id="alt">0</span> <small>м</small></b></div>
+  <div class="stat">КУРС<b><span id="heading">000</span>°</b></div>
+ </div>
+</div>
+<div id="help" class="panel">Взлёт: поставь газ на 100%, разгонись по полосе до 220 км/ч и потяни джойстик ВВЕРХ. Затем управляй наклоном и поворотом.</div>
+<div id="controls">
+ <div id="stickWrap"><div id="stickBase"></div><div id="stick"></div></div>
+ <div id="rightControls">
+  <div id="throttleBox">ТЯГА: <b id="throttleLabel">65%</b><input id="throttle" type="range" min="0" max="100" value="65"></div>
+  <div class="buttons"><button class="btn" id="cam">КАМЕРА</button><button class="btn" id="reset">СБРОС</button></div>
+ </div>
+</div>
+<div id="message"></div>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.getElementById('game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c9ed);
+scene.fog=new THREE.Fog(0x91c9ed,6500,26000);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,50000);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x65705b,2.0));
+const sun=new THREE.DirectionalLight(0xfff1d4,2.5);sun.position.set(-5000,9000,4000);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const groundMat=mat(0x758b62),rockMat=mat(0x777b79),snowMat=mat(0xe5edf0),waterMat=new THREE.MeshStandardMaterial({color:0x2e91b5,roughness:.24,metalness:.15});
+function peak(x,z,cx,cz,rx,rz,h){const dx=(x-cx)/rx,dz=(z-cz)/rz;return h*Math.exp(-2.2*(dx*dx+dz*dz));}
+function terrainHeight(x,z){
+ let h=peak(x,z,-2600,-2400,2100,1700,2600)+peak(x,z,2600,-3500,2600,1900,3200)+peak(x,z,0,3400,2800,2200,2100)+peak(x,z,-5200,2200,2400,2500,1800);
+ h+=Math.sin(x*.0015)*Math.cos(z*.0012)*90+Math.sin((x+z)*.003)*35;
+ return Math.max(0,h);
+}
+const size=18000,segments=180,geo=new THREE.PlaneGeometry(size,size,segments,segments);geo.rotateX(-Math.PI/2);
+const pos=geo.attributes.position;
+const colors=[];
+for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i),z=pos.getZ(i),y=terrainHeight(x,z);pos.setY(i,y);
+ const c=new THREE.Color(y>2100?0x777c7b:y>1100?0x78836b:0x71865b);
+ if(y>2600)c.lerp(new THREE.Color(0xe3e8e8),Math.min(1,(y-2600)/900));
+ colors.push(c.r,c.g,c.b);
+}
+geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+const land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));land.receiveShadow=true;scene.add(land);
+for(let i=0;i<24;i++){
+ const a=i/24*Math.PI*2,r=6500+(i%4)*650,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ const height=1700+(i%5)*430;
+ const g=new THREE.ConeGeometry(700+(i%3)*160,height,7,3);
+ const m=new THREE.Mesh(g,rockMat);m.position.set(x,terrainHeight(x,z)+height*.48,z);m.rotation.y=i*.7;m.castShadow=true;scene.add(m);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(250+(i%3)*65,height*.28,7,1),snowMat);
+ cap.position.set(x,m.position.y+height*.38,z);cap.rotation.y=m.rotation.y;scene.add(cap);
+}
+const lake=new THREE.Mesh(new THREE.CircleGeometry(720,64),waterMat);lake.rotation.x=-Math.PI/2;lake.position.set(1900,terrainHeight(1900,900)+5,900);lake.scale.set(1,.62,1);scene.add(lake);
+const runway=new THREE.Mesh(new THREE.BoxGeometry(190,2,1900),mat(0x343a40,.95));runway.position.set(0,terrainHeight(0,0)+3,0);scene.add(runway);
+const stripeMat=new THREE.MeshBasicMaterial({color:0xffffff});
+for(let z=-820;z<850;z+=150){const s=new THREE.Mesh(new THREE.BoxGeometry(5,1,65),stripeMat);s.position.set(0,runway.position.y+1,z);scene.add(s);}
+for(const x of [-105,105]){const edge=new THREE.Mesh(new THREE.BoxGeometry(2,1,1850),stripeMat);edge.position.set(x,runway.position.y+1,0);scene.add(edge);}
+const terminal=new THREE.Mesh(new THREE.BoxGeometry(280,32,110),mat(0xb7c4c8,.65));terminal.position.set(330,runway.position.y+17,180);scene.add(terminal);
+for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(95,38+i%2*22,100),mat(0xc1c8c4));b.position.set(-600-i*230,terrainHeight(-600-i*230,-400)+20,-400-i*280);scene.add(b);}
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
+for(let i=0;i<42;i++){
+ const group=new THREE.Group();const x=(Math.random()-.5)*15000,z=(Math.random()-.5)*15000,y=2300+Math.random()*1700;
+ for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(90+Math.random()*100,10,8),cloudMat);puff.position.set((j-2)*125,Math.random()*55,Math.random()*80);puff.scale.y=.55;group.add(puff);}
+ group.position.set(x,y,z);scene.add(group);
+}
+const plane=new THREE.Group();scene.add(plane);
+const white=mat(0xf1f4f5,.34,.18),blue=mat(0x123d68,.42,.25),dark=mat(0x202a33,.4,.25),glass=new THREE.MeshStandardMaterial({color:0x17394e,metalness:.55,roughness:.18});
+function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;}
+const fus=new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.2,92,24,1,true),white);fus.rotation.x=Math.PI/2;fus.position.z=0;plane.add(fus);
+const nose=new THREE.Mesh(new THREE.SphereGeometry(5.2,20,14),white);nose.scale.set(1,1,1.6);nose.position.z=-47;plane.add(nose);
+const tailcone=new THREE.Mesh(new THREE.ConeGeometry(5.2,16,20),white);tailcone.rotation.x=-Math.PI/2;tailcone.position.z=53;plane.add(tailcone);
+box(plane,115,1.5,19,white,0,0,1);
+box(plane,30,2,13,blue,0,0,5);
+box(plane,3,19,15,white,0,9,39);
+box(plane,42,1.4,11,white,0,5,39);
+for(const x of [-26,26]){
+ const engine=new THREE.Mesh(new THREE.CylinderGeometry(5.1,5.1,18,20),dark);engine.rotation.x=Math.PI/2;engine.position.set(x,-5,-3);plane.add(engine);
+ const intake=new THREE.Mesh(new THREE.CircleGeometry(4.3,20),mat(0x080f16,.3));intake.position.set(x,-5,-12.2);plane.add(intake);
+ const spinner=new THREE.Mesh(new THREE.ConeGeometry(1.4,4,12),mat(0x8d9ba5,.3,.5));spinner.rotation.x=Math.PI/2;spinner.position.set(x,-5,-14);plane.add(spinner);
+}
+for(let i=0;i<18;i++){const win=new THREE.Mesh(new THREE.SphereGeometry(.62,8,6),glass);win.scale.set(1,.65,.6);win.position.set(0,4.1,-35+i*4);plane.add(win);}
+plane.position.set(0,runway.position.y+10,620);
+let speed=0,altitude=10,heading=0,pitch=0,roll=0,camMode=0,airborne=false;
+const throttle=document.getElementById('throttle');
+const stick=document.getElementById('stick'),wrap=document.getElementById('stickWrap');
+let joy={x:0,y:0},drag=false,pointer=null;
+function setJoy(e){const r=wrap.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/(r.width*.34),y=(e.clientY-cy)/(r.height*.34);joy.x=THREE.MathUtils.clamp(x,-1,1);joy.y=THREE.MathUtils.clamp(y,-1,1);stick.style.transform=`translate(${joy.x*37}px,${joy.y*37}px)`;}
+wrap.addEventListener('pointerdown',e=>{drag=true;pointer=e.pointerId;wrap.setPointerCapture(pointer);setJoy(e);});
+wrap.addEventListener('pointermove',e=>{if(drag&&e.pointerId===pointer)setJoy(e);});
+function release(){drag=false;joy.x=0;joy.y=0;stick.style.transform='translate(0px,0px)';}
+wrap.addEventListener('pointerup',release);wrap.addEventListener('pointercancel',release);
+document.getElementById('cam').onclick=()=>{camMode=(camMode+1)%3;document.getElementById('cam').textContent=['КАМЕРА','КАБИНА','СВЕРХУ'][camMode];};
+document.getElementById('reset').onclick=()=>{plane.position.set(0,runway.position.y+10,620);speed=190;heading=0;pitch=0;roll=0;};
+throttle.oninput=()=>document.getElementById('throttleLabel').textContent=throttle.value+'%';
+const v=new THREE.Vector3(),forward=new THREE.Vector3(),target=new THREE.Vector3(),look=new THREE.Vector3();
+let last=performance.now();
+function animate(now){
+ requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ const power=Number(throttle.value)/100;
+ const acceleration=airborne ? (power*22-7) : power*13;
+ speed=THREE.MathUtils.clamp(speed+acceleration*dt,0,850);
+ const targetPitch=airborne ? -joy.y*.42 : -joy.y*.30;
+ pitch=THREE.MathUtils.lerp(pitch,targetPitch,dt*(airborne?1.5:1.1));
+ const targetRoll=-joy.x*.72;roll=THREE.MathUtils.lerp(roll,targetRoll,dt*2.0);
+ if(airborne) heading+=Math.sin(roll)*.32*dt*(speed/220);
+ plane.rotation.order='YXZ';plane.rotation.y=heading;plane.rotation.x=pitch;plane.rotation.z=roll;
+ forward.set(-Math.sin(heading)*Math.cos(pitch),Math.sin(pitch),-Math.cos(heading)*Math.cos(pitch));
+ plane.position.addScaledVector(forward,(speed/3.6)*dt);
+ const terrain=terrainHeight(plane.position.x,plane.position.z);
+ const runwayTop=runway.position.y;
+ if(!airborne){
+   plane.position.y=runwayTop+10;
+   if(speed>220 && joy.y<-.12 && pitch>.055){airborne=true;}
+ } else {
+   const liftFactor=THREE.MathUtils.clamp((speed-150)/170,0,1);
+   plane.position.y+=Math.sin(pitch)*(speed/3.6)*.75*dt+(power-.52)*5*dt+liftFactor*2.0*dt;
+   const floor=terrain+18;
+   if(plane.position.y<floor){plane.position.y=floor;pitch=Math.max(pitch,.02);speed=Math.max(0,speed-18*dt);}
+ }
+ altitude=Math.max(0,plane.position.y-terrain);
+ if(camMode===0){v.set(0,38,155).applyQuaternion(plane.quaternion);target.copy(plane.position).add(v);camera.position.lerp(target,1-Math.pow(.001,dt));look.copy(plane.position).addScaledVector(forward,180);camera.lookAt(look);}
+ else if(camMode===1){v.set(0,7,-20).applyQuaternion(plane.quaternion);target.copy(plane.position).add(v);camera.position.lerp(target,1-Math.pow(.001,dt));look.copy(plane.position).addScaledVector(forward,600);camera.lookAt(look);}
+ else {target.set(plane.position.x,plane.position.y+430,plane.position.z+220);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(plane.position);}
+ document.getElementById('speed').textContent=Math.round(speed);
+ document.getElementById('alt').textContent=Math.round(altitude);
+ document.getElementById('heading').textContent=String((Math.round(heading*180/Math.PI)+360)%360).padStart(3,'0');
+ renderer.render(scene,camera);
+}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
+requestAnimationFrame(()=>{document.getElementById('loading').style.display='none';requestAnimationFrame(animate);});
+</script>
+</body></html>
