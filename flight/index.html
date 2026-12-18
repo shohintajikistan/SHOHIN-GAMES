@@ -34,14 +34,14 @@
 <div id="game"></div>
 <div id="loading">SHOHIN FLIGHT · ПОДГОТОВКА МИРА…</div>
 <div id="top">
- <div class="panel"><div class="brand">SHOHIN FLIGHT</div><div class="muted">SHORT FLIGHT ZONE · EXPANDABLE</div></div>
+ <div class="panel"><div class="brand">SHOHIN FLIGHT</div><div class="muted">РЕАЛЬНЫЕ ВЫСОТЫ · РАЙОН ДУШАНБЕ</div></div>
  <div class="panel" id="stats">
   <div class="stat">СКОРОСТЬ<b><span id="speed">0</span> <small>км/ч</small></b></div>
   <div class="stat">ВЫСОТА<b><span id="alt">0</span> <small>м</small></b></div>
   <div class="stat">КУРС<b><span id="heading">000</span>°</b></div>
  </div>
 </div>
-<div id="help" class="panel">УПРАВЛЕНИЕ: джойстик — крен и тангаж; рычаг ТЯГА — мощность; кнопки РУЛЬ — поворот носа; ТОРМОЗ — замедление. Для взлёта разгонись до 220 км/ч и потяни джойстик на себя.</div>
+<div id="help" class="panel">DEM: реальные высоты района Душанбе. Джойстик — крен и тангаж; ТЯГА — мощность; ТОРМОЗ — замедление. Для взлёта разгонись до 220 км/ч и потяни джойстик на себя.</div>
 <div id="controls">
  <div id="stickWrap"><div id="stickBase"></div><div id="stick"></div></div>
  <div id="rightControls">
@@ -49,7 +49,7 @@
   <div id="flightButtons"><button class="controlBtn" id="brake">ТОРМОЗ</button><div class="buttons"><button class="btn" id="cam">КАМЕРА</button><button class="btn" id="mapToggle">КАРТА</button><button class="btn" id="reset">СБРОС</button></div></div>
  </div>
 </div>
-<div id="mapPanel"><h3>КАРТА ТАДЖИКИСТАНА</h3><p>ОБЗОР ПОЛЁТА · МАРШРУТНАЯ СХЕМА</p><svg id="countryMap" viewBox="0 0 300 340" role="img" aria-label="Схематическая карта Таджикистана"><path d="M28 87 L45 68 66 73 79 48 103 55 121 37 141 52 160 39 178 58 201 50 215 72 239 68 252 88 271 93 263 113 280 128 264 145 272 162 250 176 259 193 241 207 246 226 224 234 214 256 193 251 180 273 158 264 145 286 126 269 108 281 91 260 72 265 61 244 42 238 48 218 29 202 39 183 23 168 39 151 26 134 43 119 31 103 Z" fill="#718d78" stroke="#d7e8d8" stroke-width="2"/><path d="M42 151 L90 139 120 154 160 143 199 157 250 145 M72 73 L91 115 120 154 145 205 180 273 M214 72 L199 157 224 234" fill="none" stroke="#b8d4c2" stroke-width="1" stroke-dasharray="3 3" opacity=".65"/><text x="93" y="93" class="mapRegion">SUGHD</text><text x="77" y="208" class="mapRegion">KHATLON</text><text x="178" y="211" class="mapRegion">ПАМИР</text><circle class="mapDot" cx="83" cy="160" r="3"/><text class="mapCity" x="89" y="158">Душанбе</text><circle class="mapDot" cx="94" cy="73" r="3"/><text class="mapCity" x="101" y="72">Худжанд</text><circle class="mapDot" cx="121" cy="205" r="3"/><text class="mapCity" x="127" y="204">Норак</text><circle class="mapDot" cx="151" cy="231" r="3"/><text class="mapCity" x="157" y="230">Куляб</text><circle class="mapDot" cx="53" cy="201" r="3"/><text class="mapCity" x="58" y="199">Бохтар</text><circle class="mapDot" cx="225" cy="174" r="3"/><text class="mapCity" x="230" y="172">Хорог</text><g id="planeMapMarker" transform="translate(83 160)"><circle r="9" fill="#ffcf55" opacity=".25"/><path d="M0 -9 L3 2 10 5 10 8 2 6 1 12 -1 12 -2 6 -10 8 -10 5 -3 2Z" fill="#fff2a8" stroke="#142d3b" stroke-width="1"/></g></svg><div class="mapLegend"><span>● Города</span><span>▲ Самолёт</span></div><p style="margin-top:5px">Тестовая зона условно привязана к району Душанбе. Реальную географическую привязку и рельеф добавим следующим этапом.</p></div><div id="cockpitHud">
+<div id="mapPanel"><h3>КАРТА ТАДЖИКИСТАНА</h3><p>ОБЗОР ПОЛЁТА · МАРШРУТНАЯ СХЕМА</p><svg id="countryMap" viewBox="0 0 300 340" role="img" aria-label="Схематическая карта Таджикистана"><path d="M28 87 L45 68 66 73 79 48 103 55 121 37 141 52 160 39 178 58 201 50 215 72 239 68 252 88 271 93 263 113 280 128 264 145 272 162 250 176 259 193 241 207 246 226 224 234 214 256 193 251 180 273 158 264 145 286 126 269 108 281 91 260 72 265 61 244 42 238 48 218 29 202 39 183 23 168 39 151 26 134 43 119 31 103 Z" fill="#718d78" stroke="#d7e8d8" stroke-width="2"/><path d="M42 151 L90 139 120 154 160 143 199 157 250 145 M72 73 L91 115 120 154 145 205 180 273 M214 72 L199 157 224 234" fill="none" stroke="#b8d4c2" stroke-width="1" stroke-dasharray="3 3" opacity=".65"/><text x="93" y="93" class="mapRegion">SUGHD</text><text x="77" y="208" class="mapRegion">KHATLON</text><text x="178" y="211" class="mapRegion">ПАМИР</text><circle class="mapDot" cx="83" cy="160" r="3"/><text class="mapCity" x="89" y="158">Душанбе</text><circle class="mapDot" cx="94" cy="73" r="3"/><text class="mapCity" x="101" y="72">Худжанд</text><circle class="mapDot" cx="121" cy="205" r="3"/><text class="mapCity" x="127" y="204">Норак</text><circle class="mapDot" cx="151" cy="231" r="3"/><text class="mapCity" x="157" y="230">Куляб</text><circle class="mapDot" cx="53" cy="201" r="3"/><text class="mapCity" x="58" y="199">Бохтар</text><circle class="mapDot" cx="225" cy="174" r="3"/><text class="mapCity" x="230" y="172">Хорог</text><g id="planeMapMarker" transform="translate(83 160)"><circle r="9" fill="#ffcf55" opacity=".25"/><path d="M0 -9 L3 2 10 5 10 8 2 6 1 12 -1 12 -2 6 -10 8 -10 5 -3 2Z" fill="#fff2a8" stroke="#142d3b" stroke-width="1"/></g></svg><div class="mapLegend"><span>● Города</span><span>▲ Самолёт</span></div><p style="margin-top:5px">Рельеф загружается из реальных высотных тайлов Terrarium DEM вокруг Душанбе. Карта страны пока схематическая; расширение на весь Таджикистан — следующий шаг.</p></div><div id="cockpitHud">
  <div class="instrument"><small>СКОРОСТЬ</small><strong id="cockpitSpeed">0</strong><em>КМ/Ч</em><div style="height:5px;background:#29465a;border-radius:5px;margin-top:8px;overflow:hidden"><div id="speedBar" style="height:100%;width:0;background:#ffcf69"></div></div></div>
  <div class="instrument"><small>АВИАГОРИЗОНТ</small><div id="horizon"><div id="horizonLine"></div><div id="horizonMark"></div></div><em id="attitude">КРЕН 0° · ТАНГАЖ 0°</em></div>
  <div class="instrument"><small>ВЫСОТА</small><strong id="cockpitAlt">0</strong><em>МЕТРОВ</em><div style="margin-top:7px;color:#9fc7df;font-size:10px">КУРС <b id="cockpitHeading">000°</b></div></div>
@@ -74,33 +74,87 @@ scene.add(new THREE.HemisphereLight(0xd9efff,0x65705b,2.0));
 const sun=new THREE.DirectionalLight(0xfff1d4,2.5);sun.position.set(-5000,9000,4000);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
 const groundMat=mat(0x758b62),rockMat=mat(0x777b79),snowMat=mat(0xe5edf0),waterMat=new THREE.MeshStandardMaterial({color:0x2e91b5,roughness:.24,metalness:.15});
-function peak(x,z,cx,cz,rx,rz,h){const dx=(x-cx)/rx,dz=(z-cz)/rz;return h*Math.exp(-2.2*(dx*dx+dz*dz));}
-function terrainHeight(x,z){
- let h=peak(x,z,-2600,-2400,2100,1700,2600)+peak(x,z,2600,-3500,2600,1900,3200)+peak(x,z,0,3400,2800,2200,2100)+peak(x,z,-5200,2200,2400,2500,1800);
- h+=Math.sin(x*.0015)*Math.cos(z*.0012)*90+Math.sin((x+z)*.003)*35;
- return Math.max(0,h);
+// Реальный рельеф: Mapzen Terrarium DEM (RGB PNG), район Душанбе.
+const size=8000,segments=160,zoom=13;
+const homeLat=38.53667,homeLon=68.78000;
+const latMeters=110574,lonMeters=111320*Math.cos(homeLat*Math.PI/180);
+function lonLatToTile(lon,lat,z){
+ const n=2**z, x=(lon+180)/360*n;
+ const rad=lat*Math.PI/180;
+ const y=(1-Math.asinh(Math.tan(rad))/Math.PI)/2*n;
+ return {x,y};
 }
-const size=8000,segments=160,geo=new THREE.PlaneGeometry(size,size,segments,segments);geo.rotateX(-Math.PI/2);
-const pos=geo.attributes.position;
-const colors=[];
+function loadTerrainTile(tx,ty,z){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{
+   try{
+    const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+    resolve(ctx.getImageData(0,0,256,256).data);
+   }catch(e){reject(e);}
+  };
+  img.onerror=()=>reject(new Error('Не удалось получить DEM-тайл '+z+'/'+tx+'/'+ty));
+  img.src='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+z+'/'+tx+'/'+ty+'.png';
+ });
+}
+document.getElementById('loading').textContent='SHOHIN FLIGHT · ЗАГРУЗКА РЕАЛЬНОГО РЕЛЬЕФА ДУШАНБЕ…';
+let terrainHeights=new Float32Array((segments+1)*(segments+1));
+let terrainReady=false,terrainSource='DEM';
+const centerTile=lonLatToTile(homeLon,homeLat,zoom);
+const centerX=Math.floor(centerTile.x),centerY=Math.floor(centerTile.y);
+const tilePixels=new Map();
+try{
+ const jobs=[];
+ for(let ty=centerY-1;ty<=centerY+1;ty++)for(let tx=centerX-1;tx<=centerX+1;tx++){
+  jobs.push(loadTerrainTile(tx,ty,zoom).then(data=>tilePixels.set(tx+','+ty,data)));
+ }
+ await Promise.all(jobs);
+ const n=2**zoom;
+ function readElevation(x,z){
+  const lon=homeLon+x/lonMeters,lat=homeLat-z/latMeters;
+  const t=lonLatToTile(lon,lat,zoom),tx=Math.floor(t.x),ty=Math.floor(t.y);
+  const data=tilePixels.get(tx+','+ty);
+  if(!data)return 0;
+  const px=THREE.MathUtils.clamp(Math.floor((t.x-tx)*256),0,255);
+  const py=THREE.MathUtils.clamp(Math.floor((t.y-ty)*256),0,255);
+  const k=(py*256+px)*4;
+  return data[k]*256+data[k+1]+data[k+2]/256-32768;
+ }
+ for(let iz=0;iz<=segments;iz++){
+  for(let ix=0;ix<=segments;ix++){
+   const x=(ix/segments-.5)*size,z=(iz/segments-.5)*size;
+   terrainHeights[iz*(segments+1)+ix]=readElevation(x,z);
+  }
+ }
+ terrainReady=true;
+}catch(err){
+ terrainSource='DEM ERROR';
+ console.error('DEM load failed:',err);
+ document.getElementById('loading').textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ DEM · ПРОВЕРЬ ИНТЕРНЕТ И ОБНОВИ СТРАНИЦУ';
+}
+function terrainHeight(x,z){
+ const gx=THREE.MathUtils.clamp((x/size+.5)*segments,0,segments);
+ const gz=THREE.MathUtils.clamp((z/size+.5)*segments,0,segments);
+ const ix=Math.min(segments-1,Math.floor(gx)),iz=Math.min(segments-1,Math.floor(gz));
+ const fx=gx-ix,fz=gz-iz, row=segments+1;
+ const a=terrainHeights[iz*row+ix],b=terrainHeights[iz*row+ix+1];
+ const d=terrainHeights[(iz+1)*row+ix],e=terrainHeights[(iz+1)*row+ix+1];
+ return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a,b,fx),THREE.MathUtils.lerp(d,e,fx),fz);
+}
+const geo=new THREE.PlaneGeometry(size,size,segments,segments);geo.rotateX(-Math.PI/2);
+const pos=geo.attributes.position,colors=[];
 for(let i=0;i<pos.count;i++){
- const x=pos.getX(i),z=pos.getZ(i),y=terrainHeight(x,z);pos.setY(i,y);
- const c=new THREE.Color(y>2100?0x777c7b:y>1100?0x78836b:0x71865b);
- if(y>2600)c.lerp(new THREE.Color(0xe3e8e8),Math.min(1,(y-2600)/900));
+ const x=pos.getX(i),z=pos.getZ(i),y=terrainHeights[i];pos.setY(i,y);
+ const c=new THREE.Color(y>3000?0x777d7b:y>1800?0x8a897b:y>1100?0x78866a:0x71865b);
+ if(y>3600)c.lerp(new THREE.Color(0xe8edf0),Math.min(1,(y-3600)/1800));
  colors.push(c.r,c.g,c.b);
 }
 geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
-const land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));land.receiveShadow=true;scene.add(land);
-for(let i=0;i<24;i++){
- const a=i/24*Math.PI*2,r=3000+(i%4)*350,x=Math.cos(a)*r,z=Math.sin(a)*r;
- const height=900+(i%5)*250;
- const g=new THREE.ConeGeometry(700+(i%3)*160,height,7,3);
- const m=new THREE.Mesh(g,rockMat);m.position.set(x,terrainHeight(x,z)+height*.48,z);m.rotation.y=i*.7;m.castShadow=true;scene.add(m);
- const cap=new THREE.Mesh(new THREE.ConeGeometry(250+(i%3)*65,height*.28,7,1),snowMat);
- cap.position.set(x,m.position.y+height*.38,z);cap.rotation.y=m.rotation.y;scene.add(cap);
-}
-const lake=new THREE.Mesh(new THREE.CircleGeometry(720,64),waterMat);lake.rotation.x=-Math.PI/2;lake.position.set(1900,terrainHeight(1900,900)+5,900);lake.scale.set(1,.62,1);scene.add(lake);
-const runway=new THREE.Mesh(new THREE.BoxGeometry(190,2,1900),mat(0x343a40,.95));runway.position.set(0,terrainHeight(0,0)+3,0);scene.add(runway);
+const land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));
+land.receiveShadow=true;scene.add(land);
+const runwayBase=terrainHeight(0,0);
+const runway=new THREE.Mesh(new THREE.BoxGeometry(190,2,1900),mat(0x343a40,.95));runway.position.set(0,runwayBase+3,0);scene.add(runway);
 const stripeMat=new THREE.MeshBasicMaterial({color:0xffffff});
 for(let z=-820;z<850;z+=150){const s=new THREE.Mesh(new THREE.BoxGeometry(5,1,65),stripeMat);s.position.set(0,runway.position.y+1,z);scene.add(s);}
 for(const x of [-105,105]){const edge=new THREE.Mesh(new THREE.BoxGeometry(2,1,1850),stripeMat);edge.position.set(x,runway.position.y+1,0);scene.add(edge);}
@@ -146,7 +200,7 @@ for(const side of [-1,1]){
  const tip=new THREE.Mesh(new THREE.SphereGeometry(1.3,8,6),mat(side<0?0xff3333:0x35ff88,.25));tip.position.set(side*58,1,8);plane.add(tip);
 }
 const tailLight=new THREE.PointLight(0xff3333,.8,30);tailLight.position.set(0,5,52);plane.add(tailLight);
-plane.position.set(0,runway.position.y+10,620);
+plane.position.set(0,terrainHeight(0,620)+10,620);
 let speed=0,altitude=10,heading=0,pitch=0,roll=0,camMode=0,airborne=false;
 const throttle=document.getElementById('throttle');
 const stick=document.getElementById('stick'),wrap=document.getElementById('stickWrap');
@@ -158,7 +212,7 @@ function release(){drag=false;joy.x=0;joy.y=0;stick.style.transform='translate(0
 wrap.addEventListener('pointerup',release);wrap.addEventListener('pointercancel',release);
 document.getElementById('cam').onclick=()=>{camMode=(camMode+1)%3;document.getElementById('cam').textContent=['КАМЕРА','КАБИНА','СВЕРХУ'][camMode];document.getElementById('cockpitHud').style.display=camMode===1?'grid':'none';};
 document.getElementById('mapToggle').onclick=()=>{const m=document.getElementById('mapPanel');m.style.display=m.style.display==='block'?'none':'block';};
-document.getElementById('reset').onclick=()=>{plane.position.set(0,runway.position.y+10,620);speed=0;heading=0;pitch=0;roll=0;airborne=false;throttle.value=65;document.getElementById('throttleLabel').textContent='65%';};
+document.getElementById('reset').onclick=()=>{plane.position.set(0,terrainHeight(0,620)+10,620);speed=0;heading=0;pitch=0;roll=0;airborne=false;throttle.value=65;document.getElementById('throttleLabel').textContent='65%';};
 function holdButton(id,value){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();value(true);});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>value(false)));}
 holdButton('brake',v=>{braking=v;});
 throttle.oninput=()=>document.getElementById('throttleLabel').textContent=throttle.value+'%';
@@ -179,7 +233,7 @@ function animate(now){
  const terrain=terrainHeight(plane.position.x,plane.position.z);
  const runwayTop=runway.position.y;
  if(!airborne){
-   plane.position.y=runwayTop+10;
+   plane.position.y=terrainHeight(plane.position.x,plane.position.z)+10;
    if(speed>220 && joy.y<-.12 && pitch>.055){airborne=true;}
  } else {
    const liftFactor=THREE.MathUtils.clamp((speed-150)/170,0,1);
@@ -205,6 +259,6 @@ function animate(now){
  renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
-requestAnimationFrame(()=>{document.getElementById('loading').style.display='none';requestAnimationFrame(animate);});
+requestAnimationFrame(()=>{if(terrainReady){document.getElementById('loading').style.display='none';requestAnimationFrame(animate);}else{document.getElementById('loading').style.display='grid';document.getElementById('message').style.display='block';document.getElementById('message').textContent='Реальный рельеф не загрузился. Проверь интернет и обнови страницу.';}});
 </script>
 </body></html>
