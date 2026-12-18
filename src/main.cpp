@@ -3,7 +3,7 @@
 #include <cmath>
 
 static constexpr int SW=1280, SH=720;
-static constexpr float WORLD=1800.0f, PI=3.14159265f;
+static constexpr float WORLD=1800.0f;
 
 static float hash2(int x,int z){
  unsigned int n=(unsigned int)(x*374761393u+z*668265263u);
