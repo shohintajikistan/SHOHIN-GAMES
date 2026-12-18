@@ -34,14 +34,14 @@
 <div id="game"></div>
 <div id="loading">SHOHIN FLIGHT · ПОДГОТОВКА МИРА…</div>
 <div id="top">
- <div class="panel"><div class="brand">SHOHIN FLIGHT</div><div class="muted">РЕАЛЬНЫЕ ВЫСОТЫ · РАЙОН ДУШАНБЕ</div></div>
+ <div class="panel"><div class="brand">SHOHIN FLIGHT</div><div class="muted">РЕАЛЬНЫЙ РЕЛЬЕФ · ВЕСЬ ТАДЖИКИСТАН</div></div>
  <div class="panel" id="stats">
   <div class="stat">СКОРОСТЬ<b><span id="speed">0</span> <small>км/ч</small></b></div>
   <div class="stat">ВЫСОТА<b><span id="alt">0</span> <small>м</small></b></div>
   <div class="stat">КУРС<b><span id="heading">000</span>°</b></div>
  </div>
 </div>
-<div id="help" class="panel">DEM: реальные высоты района Душанбе. Джойстик — крен и тангаж; ТЯГА — мощность; ТОРМОЗ — замедление. Для взлёта разгонись до 220 км/ч и потяни джойстик на себя.</div>
+<div id="help" class="panel">DEM: реальные высоты Таджикистана. Детальный участок около Душанбе. Джойстик — крен и тангаж; ТЯГА — мощность; ТОРМОЗ — замедление. Для взлёта разгонись до 220 км/ч и потяни джойстик на себя.</div>
 <div id="controls">
  <div id="stickWrap"><div id="stickBase"></div><div id="stick"></div></div>
  <div id="rightControls">
@@ -63,10 +63,10 @@ import * as THREE from 'three';
 const mount=document.getElementById('game');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c9ed);
-scene.fog=new THREE.Fog(0x91c9ed,4200,12000);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,50000);
+scene.fog=new THREE.Fog(0x91c9ed,65000,190000);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,900000);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 mount.appendChild(renderer.domElement);
@@ -74,85 +74,114 @@ scene.add(new THREE.HemisphereLight(0xd9efff,0x65705b,2.0));
 const sun=new THREE.DirectionalLight(0xfff1d4,2.5);sun.position.set(-5000,9000,4000);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
 const groundMat=mat(0x758b62),rockMat=mat(0x777b79),snowMat=mat(0xe5edf0),waterMat=new THREE.MeshStandardMaterial({color:0x2e91b5,roughness:.24,metalness:.15});
-// Реальный рельеф: Mapzen Terrarium DEM (RGB PNG), район Душанбе.
-const size=8000,segments=160,zoom=13;
+// Региональный DEM всего Таджикистана + детальный слой около Душанбе.
+const segments=420,zoom=8,detailZoom=13;
 const homeLat=38.53667,homeLon=68.78000;
 const latMeters=110574,lonMeters=111320*Math.cos(homeLat*Math.PI/180);
 function lonLatToTile(lon,lat,z){
- const n=2**z, x=(lon+180)/360*n;
- const rad=lat*Math.PI/180;
- const y=(1-Math.asinh(Math.tan(rad))/Math.PI)/2*n;
- return {x,y};
+ const n=2**z,x=(lon+180)/360*n,rad=lat*Math.PI/180;
+ return {x,y:(1-Math.asinh(Math.tan(rad))/Math.PI)/2*n};
 }
+function tileToLon(x,z){return x/2**z*360-180;}
+function tileToLat(y,z){return Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;}
 function loadTerrainTile(tx,ty,z){
  return new Promise((resolve,reject)=>{
   const img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{
-   try{
-    const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+   try{const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
     const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
     resolve(ctx.getImageData(0,0,256,256).data);
    }catch(e){reject(e);}
   };
-  img.onerror=()=>reject(new Error('Не удалось получить DEM-тайл '+z+'/'+tx+'/'+ty));
+  img.onerror=()=>reject(new Error('DEM tile '+z+'/'+tx+'/'+ty));
   img.src='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+z+'/'+tx+'/'+ty+'.png';
  });
 }
-document.getElementById('loading').textContent='SHOHIN FLIGHT · ЗАГРУЗКА РЕАЛЬНОГО РЕЛЬЕФА ДУШАНБЕ…';
-let terrainHeights=new Float32Array((segments+1)*(segments+1));
-let terrainReady=false,terrainSource='DEM';
-const centerTile=lonLatToTile(homeLon,homeLat,zoom);
-const centerX=Math.floor(centerTile.x),centerY=Math.floor(centerTile.y);
-const tilePixels=new Map();
+document.getElementById('loading').textContent='SHOHIN FLIGHT · ЗАГРУЗКА РЕЛЬЕФА ТАДЖИКИСТАНА…';
+let terrainReady=false;
+const countryMinX=175,countryMaxX=181,countryMinY=95,countryMaxY=99;
+const xMin=(tileToLon(countryMinX,zoom)-homeLon)*lonMeters;
+const xMax=(tileToLon(countryMaxX+1,zoom)-homeLon)*lonMeters;
+const zMin=(homeLat-tileToLat(countryMinY,zoom))*latMeters;
+const zMax=(homeLat-tileToLat(countryMaxY+1,zoom))*latMeters;
+const countryWidth=xMax-xMin,countryDepth=zMax-zMin;
+const countryTiles=new Map(),detailTiles=new Map();
+const centerDetail=lonLatToTile(homeLon,homeLat,detailZoom);
+const detailCX=Math.floor(centerDetail.x),detailCY=Math.floor(centerDetail.y);
 try{
  const jobs=[];
- for(let ty=centerY-1;ty<=centerY+1;ty++)for(let tx=centerX-1;tx<=centerX+1;tx++){
-  jobs.push(loadTerrainTile(tx,ty,zoom).then(data=>tilePixels.set(tx+','+ty,data)));
- }
+ for(let ty=countryMinY;ty<=countryMaxY;ty++)for(let tx=countryMinX;tx<=countryMaxX;tx++)
+  jobs.push(loadTerrainTile(tx,ty,zoom).then(data=>countryTiles.set(tx+','+ty,data)));
+ for(let ty=detailCY-1;ty<=detailCY+1;ty++)for(let tx=detailCX-1;tx<=detailCX+1;tx++)
+  jobs.push(loadTerrainTile(tx,ty,detailZoom).then(data=>detailTiles.set(tx+','+ty,data)));
  await Promise.all(jobs);
- const n=2**zoom;
- function readElevation(x,z){
-  const lon=homeLon+x/lonMeters,lat=homeLat-z/latMeters;
-  const t=lonLatToTile(lon,lat,zoom),tx=Math.floor(t.x),ty=Math.floor(t.y);
-  const data=tilePixels.get(tx+','+ty);
+ function sampleTiles(x,z,zlev,tiles){
+  const lon=homeLon+x/lonMeters,lat=homeLat-z/latMeters,t=lonLatToTile(lon,lat,zlev);
+  const tx=Math.floor(t.x),ty=Math.floor(t.y),data=tiles.get(tx+','+ty);
   if(!data)return 0;
   const px=THREE.MathUtils.clamp(Math.floor((t.x-tx)*256),0,255);
-  const py=THREE.MathUtils.clamp(Math.floor((t.y-ty)*256),0,255);
-  const k=(py*256+px)*4;
+  const py=THREE.MathUtils.clamp(Math.floor((t.y-ty)*256),0,255),k=(py*256+px)*4;
   return data[k]*256+data[k+1]+data[k+2]/256-32768;
  }
- for(let iz=0;iz<=segments;iz++){
-  for(let ix=0;ix<=segments;ix++){
-   const x=(ix/segments-.5)*size,z=(iz/segments-.5)*size;
-   terrainHeights[iz*(segments+1)+ix]=readElevation(x,z);
-  }
+ function countryHeight(x,z){return sampleTiles(x,z,zoom,countryTiles);}
+ function detailHeight(x,z){return sampleTiles(x,z,detailZoom,detailTiles);}
+ const countryRows=300, countryCols=420;
+ const heights=new Float32Array((countryRows+1)*(countryCols+1));
+ const geo=new THREE.PlaneGeometry(countryWidth,countryDepth,countryCols,countryRows);geo.rotateX(-Math.PI/2);
+ const pos=geo.attributes.position,colors=[];
+ for(let iz=0;iz<=countryRows;iz++)for(let ix=0;ix<=countryCols;ix++){
+  const i=iz*(countryCols+1)+ix,x=xMin+ix/countryCols*countryWidth,z=zMin+iz/countryRows*countryDepth;
+  const h=countryHeight(x,z);heights[i]=h;pos.setY(i,h);
+  const slope=Math.max(0,1-Math.abs(h-countryHeight(x+220,z-220))/900);
+  let col;
+  if(h>5200)col=new THREE.Color(0xcbd5d8);
+  else if(h>3900)col=new THREE.Color(0x9b9b91).lerp(new THREE.Color(0xe5e9e7),Math.min(1,(h-3900)/1500));
+  else if(h>2800)col=new THREE.Color(0x777c76);
+  else if(h>1800)col=new THREE.Color(0x777b63);
+  else if(h>900)col=new THREE.Color(0x82906a);
+  else col=new THREE.Color(0x82966b);
+  col.multiplyScalar(.88+slope*.18);
+  const grain=1+Math.sin(x*.0017+z*.0011)*.025+Math.cos(z*.0023-x*.0008)*.018;
+  col.multiplyScalar(grain);colors.push(col.r,col.g,col.b);
  }
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+ const land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,metalness:0}));
+ land.receiveShadow=true;scene.add(land);
+ // Детальный участок DEM 13-го уровня: 8×8 км около аэропорта Душанбе.
+ const detailSize=8000,detailSegments=128,detailHeights=new Float32Array((detailSegments+1)**2);
+ const detailGeo=new THREE.PlaneGeometry(detailSize,detailSize,detailSegments,detailSegments);detailGeo.rotateX(-Math.PI/2);
+ const dp=detailGeo.attributes.position,dc=[];
+ for(let i=0;i<dp.count;i++){
+  const x=dp.getX(i),z=dp.getZ(i),h=detailHeight(x,z);detailHeights[i]=h;dp.setY(i,h+1.2);
+  const color=new THREE.Color(h>4200?0xd7dedf:h>3000?0x85877e:h>1800?0x777e68:h>900?0x87946c:0x8b9b70);
+  dc.push(color.r,color.g,color.b);
+ }
+ detailGeo.setAttribute('color',new THREE.Float32BufferAttribute(dc,3));detailGeo.computeVertexNormals();
+ const detailMesh=new THREE.Mesh(detailGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));
+ detailMesh.position.set(0,0,0);detailMesh.receiveShadow=true;scene.add(detailMesh);
+ function countryHeightAt(x,z){
+  const gx=THREE.MathUtils.clamp((x-xMin)/countryWidth*countryCols,0,countryCols);
+  const gz=THREE.MathUtils.clamp((z-zMin)/countryDepth*countryRows,0,countryRows);
+  const ix=Math.min(countryCols-1,Math.floor(gx)),iz=Math.min(countryRows-1,Math.floor(gz));
+  const fx=gx-ix,fz=gz-iz,row=countryCols+1;
+  const aa=heights[iz*row+ix],bb=heights[iz*row+ix+1],dd=heights[(iz+1)*row+ix],ee=heights[(iz+1)*row+ix+1];
+  return THREE.MathUtils.lerp(THREE.MathUtils.lerp(aa,bb,fx),THREE.MathUtils.lerp(dd,ee,fx),fz);
+ }
+ function detailHeightAt(x,z){
+  const gx=THREE.MathUtils.clamp((x/detailSize+.5)*detailSegments,0,detailSegments);
+  const gz=THREE.MathUtils.clamp((z/detailSize+.5)*detailSegments,0,detailSegments);
+  const ix=Math.min(detailSegments-1,Math.floor(gx)),iz=Math.min(detailSegments-1,Math.floor(gz));
+  const fx=gx-ix,fz=gz-iz,row=detailSegments+1;
+  const aa=detailHeights[iz*row+ix],bb=detailHeights[iz*row+ix+1],dd=detailHeights[(iz+1)*row+ix],ee=detailHeights[(iz+1)*row+ix+1];
+  return THREE.MathUtils.lerp(THREE.MathUtils.lerp(aa,bb,fx),THREE.MathUtils.lerp(dd,ee,fx),fz);
+ }
+ window.terrainHeight=(x,z)=>Math.abs(x)<=4000&&Math.abs(z)<=4000?detailHeightAt(x,z):countryHeightAt(x,z);
  terrainReady=true;
 }catch(err){
- terrainSource='DEM ERROR';
- console.error('DEM load failed:',err);
- document.getElementById('loading').textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ DEM · ПРОВЕРЬ ИНТЕРНЕТ И ОБНОВИ СТРАНИЦУ';
+ console.error('Country DEM load failed:',err);
+ document.getElementById('loading').textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ РЕЛЬЕФ · ПРОВЕРЬ ИНТЕРНЕТ';
 }
-function terrainHeight(x,z){
- const gx=THREE.MathUtils.clamp((x/size+.5)*segments,0,segments);
- const gz=THREE.MathUtils.clamp((z/size+.5)*segments,0,segments);
- const ix=Math.min(segments-1,Math.floor(gx)),iz=Math.min(segments-1,Math.floor(gz));
- const fx=gx-ix,fz=gz-iz, row=segments+1;
- const a=terrainHeights[iz*row+ix],b=terrainHeights[iz*row+ix+1];
- const d=terrainHeights[(iz+1)*row+ix],e=terrainHeights[(iz+1)*row+ix+1];
- return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a,b,fx),THREE.MathUtils.lerp(d,e,fx),fz);
-}
-const geo=new THREE.PlaneGeometry(size,size,segments,segments);geo.rotateX(-Math.PI/2);
-const pos=geo.attributes.position,colors=[];
-for(let i=0;i<pos.count;i++){
- const x=pos.getX(i),z=pos.getZ(i),y=terrainHeights[i];pos.setY(i,y);
- const c=new THREE.Color(y>3000?0x777d7b:y>1800?0x8a897b:y>1100?0x78866a:0x71865b);
- if(y>3600)c.lerp(new THREE.Color(0xe8edf0),Math.min(1,(y-3600)/1800));
- colors.push(c.r,c.g,c.b);
-}
-geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
-const land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));
-land.receiveShadow=true;scene.add(land);
+function terrainHeight(x,z){return window.terrainHeight?window.terrainHeight(x,z):0;}
 const runwayBase=terrainHeight(0,0);
 const runway=new THREE.Mesh(new THREE.BoxGeometry(190,2,1900),mat(0x343a40,.95));runway.position.set(0,runwayBase+3,0);scene.add(runway);
 const stripeMat=new THREE.MeshBasicMaterial({color:0xffffff});
@@ -249,7 +278,7 @@ function animate(now){
  document.getElementById('alt').textContent=Math.round(altitude);
  const hdg=String((Math.round(heading*180/Math.PI)+360)%360).padStart(3,'0');
  document.getElementById('heading').textContent=hdg;
- const marker=document.getElementById('planeMapMarker');const mx=83+THREE.MathUtils.clamp(plane.position.x/8000,-1,1)*3;const my=160+THREE.MathUtils.clamp((plane.position.z-620)/8000,-1,1)*4;marker.setAttribute('transform','translate('+mx+' '+my+') rotate('+(heading*180/Math.PI)+')');
+ const marker=document.getElementById('planeMapMarker');const mapX=83+THREE.MathUtils.clamp(plane.position.x/Math.max(1,(xMax-xMin)/2),-1,1)*105;const mapY=160+THREE.MathUtils.clamp(plane.position.z/Math.max(1,(zMax-zMin)/2),-1,1)*105;marker.setAttribute('transform','translate('+mapX+' '+mapY+') rotate('+(heading*180/Math.PI)+')');
  document.getElementById('cockpitSpeed').textContent=Math.round(speed);
  document.getElementById('cockpitAlt').textContent=Math.round(altitude);
  document.getElementById('cockpitHeading').textContent=hdg+'°';
