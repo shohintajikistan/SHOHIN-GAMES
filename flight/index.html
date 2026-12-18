@@ -68,7 +68,35 @@
  },3500);
 })();
 </script>
-<script type="module">
+<script>
+window.__shohinModuleStarted=true;
+const loadingScreen=document.getElementById('loading');
+loadingScreen.textContent='SHOHIN FLIGHT · ЗАГРУЗКА 3D-ДВИЖКА…';
+function loadThreeScript(url){
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement('script');
+  s.src=url;s.async=true;
+  s.onload=()=>window.THREE?resolve():reject(new Error('Three.js global missing'));
+  s.onerror=()=>reject(new Error('CDN failed: '+url));
+  document.head.appendChild(s);
+ });
+}
+(async function(){
+ try{
+  await loadThreeScript('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js');
+ }catch(firstError){
+  loadingScreen.textContent='SHOHIN FLIGHT · РЕЗЕРВНЫЙ СЕРВЕР 3D…';
+  try{
+   await loadThreeScript('https://unpkg.com/three@0.160.0/build/three.min.js');
+  }catch(secondError){
+   loadingScreen.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ 3D-ДВИЖОК. ПРОВЕРЬ ИНТЕРНЕТ.';
+   console.error('Three.js loading failed',firstError,secondError);
+   return;
+  }
+ }
+ const THREE=window.THREE;
+ try{
+
 window.__shohinModuleStarted=true;
 const loadingScreen=document.getElementById('loading');
 loadingScreen.textContent='SHOHIN FLIGHT · ЗАПУСК 3D-ДВИЖКА…';
@@ -557,5 +585,12 @@ function animate(now){
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));});
 requestAnimationFrame(()=>{if(terrainReady){document.getElementById('loading').style.display='none';requestAnimationFrame(animate);}else{document.getElementById('loading').style.display='grid';document.getElementById('message').style.display='block';document.getElementById('message').textContent='Реальный рельеф не загрузился. Проверь интернет и обнови страницу.';}});
+
+ }catch(error){
+  loadingScreen.style.display='grid';
+  loadingScreen.textContent='ОШИБКА ИГРЫ: '+(error&&error.message?error.message:String(error));
+  console.error('SHOHIN FLIGHT runtime error',error);
+ }
+})();
 </script>
 </body></html>
