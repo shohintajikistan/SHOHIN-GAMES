@@ -217,6 +217,7 @@ let terrainReady=false;
 // Функция потоковой подгрузки рельефа должна быть доступна игровому циклу
 // даже если основной блок загрузки DEM завершился ошибкой.
 let ensureTerrainNear=async function(){};
+let loadSurfaceMap=async function(){};
 const countryMinX=175,countryMaxX=181,countryMinY=95,countryMaxY=99;
 const xMin=(tileToLon(countryMinX,zoom)-homeLon)*lonMeters;
 const xMax=(tileToLon(countryMaxX+1,zoom)-homeLon)*lonMeters;
@@ -310,7 +311,7 @@ try{
 
  // Реальные картографические тайлы: дороги, поселения, подписи и рельефная подложка.
  const surfaceMeshes=new Map();
- async function loadSurfaceMap(centerTx,centerTy){
+ loadSurfaceMap=async function(centerTx,centerTy){
   const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');const jobs=[];
   for(let ty=centerTy-1;ty<=centerTy+1;ty++)for(let tx=centerTx-1;tx<=centerTx+1;tx++){
    if(tx<countryMinX||tx>countryMaxX||ty<countryMinY||ty>countryMaxY)continue;
@@ -337,7 +338,7 @@ try{
     surfaceMeshes.delete(key);
    }
   }
- }
+ };
  // Игровой город Душанбе: декоративные дома, улицы и деревья без тяжёлой загрузки OSM.
  // Повторяющиеся объекты рисуются через InstancedMesh — это экономит ресурсы телефона.
  function buildGameCity(){
