@@ -63,8 +63,15 @@
  window.__shohinGameReady=false;
  window.addEventListener('error',function(event){
   var message=event.message||'неизвестная ошибка';
+  box.style.display='grid';
   box.textContent='ОШИБКА JAVASCRIPT: '+message;
   console.error('SHOHIN FLIGHT script error',event);
+ });
+ window.addEventListener('unhandledrejection',function(event){
+  var reason=event.reason&&event.reason.message?event.reason.message:String(event.reason||'неизвестная ошибка');
+  box.style.display='grid';
+  box.textContent='ОШИБКА ЗАГРУЗКИ: '+reason;
+  console.error('SHOHIN FLIGHT promise rejection',event.reason);
  });
  setTimeout(function(){
   if(!window.__shohinGameReady && !box.textContent.startsWith('ОШИБКА JAVASCRIPT:')){
@@ -419,8 +426,17 @@ try{
  buildGameCity();
  terrainReady=true;
 }catch(err){
- console.error('Country DEM load failed:',err);
- document.getElementById('loading').textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ РЕЛЬЕФ · ПРОВЕРЬ ИНТЕРНЕТ';
+ console.error('Country DEM load failed; starting fallback world:',err);
+ // Не блокируем игру, если сервер высот или карта недоступны.
+ // Резервный холмистый рельеф позволяет сразу запустить самолёт и управление.
+ window.terrainHeight=(x,z)=>{
+  const broad=Math.sin(x*.00042+z*.00019)*210;
+  const ridges=Math.sin(z*.0011)*95+Math.cos(x*.00083-z*.00031)*75;
+  const valley=-Math.abs(Math.sin((x+z)*.00024))*55;
+  return Math.max(0,180+broad+ridges+valley);
+ };
+ terrainReady=true;
+ document.getElementById('loading').textContent='РЕЗЕРВНЫЙ РЕЛЬЕФ · ЗАПУСК ИГРЫ…';
 }
 function terrainHeight(x,z){return window.terrainHeight?window.terrainHeight(x,z):0;}
 const runwayBase=terrainHeight(0,0);
@@ -573,7 +589,17 @@ function animate(now){
  renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));});
-requestAnimationFrame(()=>{if(terrainReady){window.__shohinGameReady=true;document.getElementById('loading').style.display='none';requestAnimationFrame(animate);}else{document.getElementById('loading').style.display='grid';document.getElementById('message').style.display='block';document.getElementById('message').textContent='Реальный рельеф не загрузился. Проверь интернет и обнови страницу.';}});
+requestAnimationFrame(()=>{
+ if(!terrainReady){
+  // Последняя защита: запуск с резервной поверхностью вместо вечной загрузки.
+  window.terrainHeight=window.terrainHeight||((x,z)=>120+Math.sin(x*.0005)*90+Math.cos(z*.0007)*70);
+  terrainReady=true;
+  flightStatus.textContent='РЕЗЕРВНЫЙ РЕЛЬЕФ · СИСТЕМЫ ГОТОВЫ';
+ }
+ window.__shohinGameReady=true;
+ document.getElementById('loading').style.display='none';
+ requestAnimationFrame(animate);
+});
 
  }catch(error){
   loadingScreen.style.display='grid';
