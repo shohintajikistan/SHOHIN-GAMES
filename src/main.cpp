@@ -26,7 +26,7 @@ static Color terrainColor(float h,float x,float z){
 }
 static void tri(Vector3 a,Vector3 b,Vector3 c,Color col){DrawTriangle3D(a,b,c,col);}
 static void drawTerrain(float cx,float cz){
- const int n=66; const float step=TILE/n,sx=cx-TILE*.5f,sz=cz-TILE*.5f;
+ const int n=38; const float step=TILE/n,sx=cx-TILE*.5f,sz=cz-TILE*.5f;
  for(int z=0;z<n;z++)for(int x=0;x<n;x++){
   float x0=sx+x*step,z0=sz+z*step,x1=x0+step,z1=z0+step;
   Vector3 a{x0,heightAt(x0,z0),z0},b{x1,heightAt(x1,z0),z0},c{x1,heightAt(x1,z1),z1},d{x0,heightAt(x0,z1),z1};
@@ -86,7 +86,7 @@ static void cloud(float x,float y,float z,float s){
  DrawSphere({x,y,z},s,c);DrawSphere({x+s*.8f,y+.25f*s,z},s*.78f,c);DrawSphere({x-s*.75f,y+.12f*s,z+.1f*s},s*.7f,c);
 }
 int main(){
- SetConfigFlags(FLAG_MSAA_4X_HINT);InitWindow(SW,SH,"SHOHIN WORLD | Tajikistan");SetTargetFPS(60);
+ SetConfigFlags(0);InitWindow(SW,SH,"SHOHIN WORLD");SetTargetFPS(60);
  Vector3 player{0,0,62};float yaw=0,pitch=.27f,distance=42;bool dragging=false;Vector2 prev=GetMousePosition();
  while(!WindowShouldClose()){
   float dt=std::min(GetFrameTime(),.04f);Vector2 mouse=GetMousePosition();
@@ -105,10 +105,10 @@ int main(){
   DrawCircleGradient(SW-175,120,54,Color{255,244,202,230},Color{255,221,163,0});
   BeginMode3D(cam);DrawPlane({player.x,-2,player.z},{700,700},Color{100,119,78,255});
   distantPeaks(player.x,player.z);drawTerrain(player.x,player.z);drawRoad(player.z);
-  for(int i=0;i<68;i++){float a=i*2.39996f,r=13+(i%9)*5.3f,x=player.x+std::cos(a)*r,z=player.z+std::sin(a)*r;
+  for(int i=0;i<42;i++){float a=i*2.39996f,r=13+(i%9)*5.3f,x=player.x+std::cos(a)*r,z=player.z+std::sin(a)*r;
    if(std::abs(x-roadX(z))>9.5f){if(i%4==0)tree(x,z,.7f+(i%3)*.13f);else pine(x,z,.65f+(i%5)*.12f);}}
-  for(int i=0;i<12;i++){float x=player.x-33+(i%4)*8.4f,z=player.z-30+(i/4)*9.0f;if(std::abs(x-roadX(z))>9)house(x,z,.78f+(i%3)*.12f,i);}
-  for(int i=0;i<7;i++)cloud(player.x-90+i*31,48+(i%3)*5,player.z-100-(i%2)*28,5.5f+(i%3));
+  for(int i=0;i<8;i++){float x=player.x-33+(i%4)*8.4f,z=player.z-30+(i/4)*9.0f;if(std::abs(x-roadX(z))>9)house(x,z,.78f+(i%3)*.12f,i);}
+  for(int i=0;i<5;i++)cloud(player.x-90+i*31,48+(i%3)*5,player.z-100-(i%2)*28,5.5f+(i%3));
   DrawSphere({player.x,player.y+1.15f,player.z},.55f,Color{32,142,205,255});EndMode3D();
   DrawRectangle(14,14,258,72,Fade(Color{5,18,32,255},.78f));DrawText("SHOHIN WORLD",28,25,22,RAYWHITE);
   DrawText("TAJIKISTAN  |  C++ / RAYLIB",29,55,11,Color{177,215,235,255});
