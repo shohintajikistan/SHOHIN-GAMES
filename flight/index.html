@@ -423,9 +423,9 @@ try{
 function terrainHeight(x,z){return window.terrainHeight?window.terrainHeight(x,z):0;}
 const runwayBase=terrainHeight(0,0);
 const runway=new THREE.Mesh(new THREE.BoxGeometry(190,2,1900),mat(0x343a40,.95));runway.position.set(0,runwayBase+3,0);scene.add(runway);
-const stripeMat=new THREE.MeshBasicMaterial({color:0xffffff});
-for(let z=-820;z<850;z+=150){const s=new THREE.Mesh(new THREE.BoxGeometry(5,1,65),stripeMat);s.position.set(0,runway.position.y+1,z);scene.add(s);}
-for(const x of [-105,105]){const edge=new THREE.Mesh(new THREE.BoxGeometry(2,1,1850),stripeMat);edge.position.set(x,runway.position.y+1,0);scene.add(edge);}
+const runwayStripeMat=new THREE.MeshBasicMaterial({color:0xffffff});
+for(let z=-820;z<850;z+=150){const s=new THREE.Mesh(new THREE.BoxGeometry(5,1,65),runwayStripeMat);s.position.set(0,runway.position.y+1,z);scene.add(s);}
+for(const x of [-105,105]){const edge=new THREE.Mesh(new THREE.BoxGeometry(2,1,1850),runwayStripeMat);edge.position.set(x,runway.position.y+1,0);scene.add(edge);}
 const terminal=new THREE.Mesh(new THREE.BoxGeometry(280,32,110),mat(0xb7c4c8,.65));terminal.position.set(330,runway.position.y+17,180);scene.add(terminal);
 for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(95,38+i%2*22,100),mat(0xc1c8c4));b.position.set(-600-i*230,terrainHeight(-600-i*230,-400)+20,-400-i*280);scene.add(b);}
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.82});
