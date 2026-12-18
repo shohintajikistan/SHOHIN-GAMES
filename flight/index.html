@@ -214,6 +214,9 @@ function loadTerrainTile(tx,ty,z){
 }
 document.getElementById('loading').textContent='SHOHIN FLIGHT · ЗАГРУЗКА РЕЛЬЕФА ТАДЖИКИСТАНА…';
 let terrainReady=false;
+// Функция потоковой подгрузки рельефа должна быть доступна игровому циклу
+// даже если основной блок загрузки DEM завершился ошибкой.
+let ensureTerrainNear=async function(){};
 const countryMinX=175,countryMaxX=181,countryMinY=95,countryMaxY=99;
 const xMin=(tileToLon(countryMinX,zoom)-homeLon)*lonMeters;
 const xMax=(tileToLon(countryMaxX+1,zoom)-homeLon)*lonMeters;
@@ -284,7 +287,7 @@ try{
  }
 
  let terrainRefreshBusy=false;
- async function ensureTerrainNear(wx,wz){
+ ensureTerrainNear=async function(wx,wz){
   const t=lonLatToTile(homeLon+wx/lonMeters,homeLat-wz/latMeters,zoom),cx=Math.floor(t.x),cy=Math.floor(t.y),requests=[];
   for(let ty=cy-1;ty<=cy+1;ty++)for(let tx=cx-1;tx<=cx+1;tx++){
    if(tx<countryMinX||tx>countryMaxX||ty<countryMinY||ty>countryMaxY)continue;
