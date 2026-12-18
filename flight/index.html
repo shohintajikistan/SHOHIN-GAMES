@@ -60,29 +60,31 @@
  var box=document.getElementById('loading');
  if(!box)return;
  box.textContent='SHOHIN FLIGHT · ПРОВЕРКА ЗАПУСКА…';
- window.__shohinModuleStarted=false;
+ window.__shohinGameReady=false;
  window.addEventListener('error',function(event){
   var message=event.message||'неизвестная ошибка';
   box.textContent='ОШИБКА JAVASCRIPT: '+message;
   console.error('SHOHIN FLIGHT script error',event);
  });
  setTimeout(function(){
-  if(!window.__shohinModuleStarted){
-   box.textContent='ОШИБКА: 3D-МОДУЛЬ НЕ ЗАПУСТИЛСЯ. ПРОВЕРЯЕМ БРАУЗЕР И ЗАГРУЗКУ…';
+  if(!window.__shohinGameReady && !box.textContent.startsWith('ОШИБКА JAVASCRIPT:')){
+   box.textContent='ЗАПУСК ЗАНЯЛ СЛИШКОМ МНОГО ВРЕМЕНИ. ПРОВЕРЬ ИНТЕРНЕТ И ОБНОВИ СТРАНИЦУ.';
   }
- },3500);
+ },30000);
 })();
 </script>
 <script>
-window.__shohinModuleStarted=true;
 const loadingScreen=document.getElementById('loading');
 loadingScreen.textContent='SHOHIN FLIGHT · ЗАГРУЗКА 3D-ДВИЖКА…';
 function loadThreeScript(url){
  return new Promise((resolve,reject)=>{
   const s=document.createElement('script');
+  let settled=false;
+  const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);s.onload=null;s.onerror=null;if(error)reject(error);else resolve();};
+  const timer=setTimeout(()=>{s.remove();finish(new Error('CDN timeout: '+url));},12000);
   s.src=url;s.async=true;
-  s.onload=()=>window.THREE?resolve():reject(new Error('Three.js global missing'));
-  s.onerror=()=>reject(new Error('CDN failed: '+url));
+  s.onload=()=>window.THREE?finish():finish(new Error('Three.js global missing'));
+  s.onerror=()=>finish(new Error('CDN failed: '+url));
   document.head.appendChild(s);
  });
 }
@@ -571,7 +573,7 @@ function animate(now){
  renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));});
-requestAnimationFrame(()=>{if(terrainReady){document.getElementById('loading').style.display='none';requestAnimationFrame(animate);}else{document.getElementById('loading').style.display='grid';document.getElementById('message').style.display='block';document.getElementById('message').textContent='Реальный рельеф не загрузился. Проверь интернет и обнови страницу.';}});
+requestAnimationFrame(()=>{if(terrainReady){window.__shohinGameReady=true;document.getElementById('loading').style.display='none';requestAnimationFrame(animate);}else{document.getElementById('loading').style.display='grid';document.getElementById('message').style.display='block';document.getElementById('message').textContent='Реальный рельеф не загрузился. Проверь интернет и обнови страницу.';}});
 
  }catch(error){
   loadingScreen.style.display='grid';
