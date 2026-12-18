@@ -55,7 +55,21 @@
  <div class="instrument"><small>ВЫСОТА</small><strong id="cockpitAlt">0</strong><em>МЕТРОВ</em><div style="margin-top:7px;color:#9fc7df;font-size:10px">КУРС <b id="cockpitHeading">000°</b></div></div>
 </div>
 <div id="message"></div>
+<script>
+(function(){
+ var box=document.getElementById('loading');
+ if(!box)return;
+ box.textContent='SHOHIN FLIGHT · ПРОВЕРКА ЗАПУСКА…';
+ window.__shohinModuleStarted=false;
+ setTimeout(function(){
+  if(!window.__shohinModuleStarted){
+   box.textContent='ОШИБКА: 3D-МОДУЛЬ НЕ ЗАПУСТИЛСЯ. ПРОВЕРЯЕМ БРАУЗЕР И ЗАГРУЗКУ…';
+  }
+ },3500);
+})();
+</script>
 <script type="module">
+window.__shohinModuleStarted=true;
 const loadingScreen=document.getElementById('loading');
 loadingScreen.textContent='SHOHIN FLIGHT · ЗАПУСК 3D-ДВИЖКА…';
 let THREE;
