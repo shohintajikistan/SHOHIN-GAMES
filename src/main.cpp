@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "rlgl.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -113,8 +114,6 @@ static void clouds(float px,float pz){
  }
 }
 static void plane(Vector3 p,float yaw,float pitch,float roll){
- Matrix old=rlGetMatrixModelview();
- (void)old;
  rlPushMatrix();
  rlTranslatef(p.x,p.y,p.z);rlRotatef(yaw*RAD2DEG,0,1,0);rlRotatef(-pitch*RAD2DEG,1,0,0);rlRotatef(-roll*RAD2DEG,0,0,1);
  Color body{207,218,222,255},wing{183,196,202,255},glass{35,82,105,255};
