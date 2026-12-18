@@ -96,24 +96,6 @@ function loadThreeScript(url){
  }
  const THREE=window.THREE;
  try{
-
-window.__shohinModuleStarted=true;
-const loadingScreen=document.getElementById('loading');
-loadingScreen.textContent='SHOHIN FLIGHT · ЗАПУСК 3D-ДВИЖКА…';
-let THREE;
-try{
- THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-}catch(primaryError){
- loadingScreen.textContent='SHOHIN FLIGHT · ПОДКЛЮЧАЕМ РЕЗЕРВНЫЙ СЕРВЕР…';
- try{
-  THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js');
- }catch(backupError){
-  loadingScreen.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ 3D-ДВИЖОК. ПРОВЕРЬ ИНТЕРНЕТ И ОБНОВИ СТРАНИЦУ.';
-  console.error('Three.js CDN loading failed',primaryError,backupError);
-  throw backupError;
- }
-}
-
 const mapSvg=document.getElementById('countryMap');
 const mapLayer=document.getElementById('realMapLayer');
 const mapMarker=document.getElementById('planeMapMarker');
@@ -585,6 +567,13 @@ function animate(now){
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));});
 requestAnimationFrame(()=>{if(terrainReady){document.getElementById('loading').style.display='none';requestAnimationFrame(animate);}else{document.getElementById('loading').style.display='grid';document.getElementById('message').style.display='block';document.getElementById('message').textContent='Реальный рельеф не загрузился. Проверь интернет и обнови страницу.';}});
+
+ }catch(error){
+  loadingScreen.style.display='grid';
+  loadingScreen.textContent='ОШИБКА ИГРЫ: '+(error&&error.message?error.message:String(error));
+  console.error('SHOHIN FLIGHT runtime error',error);
+ }
+})();
 
  }catch(error){
   loadingScreen.style.display='grid';
