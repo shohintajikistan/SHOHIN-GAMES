@@ -83,11 +83,11 @@ function loadThreeScript(url){
 }
 (async function(){
  try{
-  await loadThreeScript('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js');
+  await loadThreeScript('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js');
  }catch(firstError){
   loadingScreen.textContent='SHOHIN FLIGHT · РЕЗЕРВНЫЙ СЕРВЕР 3D…';
   try{
-   await loadThreeScript('https://unpkg.com/three@0.160.0/build/three.min.js');
+   await loadThreeScript('https://unpkg.com/three@0.149.0/build/three.min.js');
   }catch(secondError){
    loadingScreen.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ 3D-ДВИЖОК. ПРОВЕРЬ ИНТЕРНЕТ.';
    console.error('Three.js loading failed',firstError,secondError);
