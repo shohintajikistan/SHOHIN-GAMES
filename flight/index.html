@@ -291,7 +291,7 @@ try{
   for(let z=-3300;z<=3300&&count<760;z+=150){
    for(let x=-3300;x<=3300&&count<760;x+=150){
     // Оставляем свободные коридоры под проспекты и площади.
-    if(Math.abs((x+380)%760)<95||Math.abs((z+380)%760)<95)continue;
+    if(Math.abs(x-Math.round(x/760)*760)<115||Math.abs(z-Math.round(z/760)*760)<115)continue;
     if(rnd()<.28)continue;
     const px=x+(rnd()-.5)*75,pz=z+(rnd()-.5)*75;
     const w=35+rnd()*55,d=35+rnd()*55,h=10+rnd()*52;
@@ -318,7 +318,7 @@ try{
   for(let i=0;i<620;i++){
    const x=(rnd()-.5)*7600,z=(rnd()-.5)*7600;
    // Небольшие зелёные зоны и аллеи между кварталами.
-   if(Math.abs((x+380)%760)<115&&Math.abs((z+380)%760)<115)continue;
+   if(Math.abs(x-Math.round(x/760)*760)<125||Math.abs(z-Math.round(z/760)*760)<125)continue;
    const y=terrainHeight(x,z);
    dummy.position.set(x,y,z);const scale=.65+rnd()*.85;
    dummy.scale.set(scale,scale,scale);dummy.rotation.y=rnd()*Math.PI*2;dummy.updateMatrix();
