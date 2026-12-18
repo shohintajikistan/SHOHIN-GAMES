@@ -28,5 +28,6 @@ if(EMSCRIPTEN)
     "-sMIN_WEBGL_VERSION=2"
     "-sMAX_WEBGL_VERSION=2"
     "-sASSERTIONS=1"
+    "--shell-file=${CMAKE_SOURCE_DIR}/shell.html"
   )
 endif()
