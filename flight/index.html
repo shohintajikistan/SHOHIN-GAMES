@@ -292,9 +292,20 @@ try{
      dummy.position.set(x,terrainHeight(x,z)+h/2,z);dummy.scale.set(w,h,d);dummy.rotation.y=0;dummy.updateMatrix();buildingInstances.setMatrixAt(buildingCount,dummy.matrix);
      dummy.position.y+=h/2+0.7;dummy.scale.set(w*.96,1.4,d*.96);dummy.updateMatrix();roofInstances.setMatrixAt(buildingCount,dummy.matrix);
      buildingCount++;
-    }else if(el.type==='node'&&el.tags?.natural==='tree'&&treeCount<650){treeNodes.push(toWorld);}
+    }else if(el.type==='way'&&el.tags?.landuse==='forest'&&el.geometry&&treeNodes.length<650){
+     const pts=el.geometry.map(toWorld);let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+     for(const p of pts){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);}
+     for(let n=0;n<55&&treeNodes.length<650;n++){
+      const x=minX+Math.random()*(maxX-minX),z=minZ+Math.random()*(maxZ-minZ);
+      let inside=false;
+      for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+       if(((pts[i].z>z)!==(pts[j].z>z))&&(x<(pts[j].x-pts[i].x)*(z-pts[i].z)/(pts[j].z-pts[i].z)+pts[i].x))inside=!inside;
+      }
+      if(inside)treeNodes.push({x,z});
+     }
+    }else if(el.type==='node'&&el.tags?.natural==='tree'&&treeNodes.length<650){treeNodes.push(toWorld(el));}
    }
-   for(const fn of treeNodes){const p=fn();const h=terrainHeight(p.x,p.z);dummy.position.set(p.x,h,p.z);dummy.scale.set(1,1,1);dummy.rotation.y=Math.random()*6.28;dummy.updateMatrix();treeInstances.setMatrixAt(treeCount,dummy.matrix);trunkInstances.setMatrixAt(treeCount,dummy.matrix);treeCount++;}
+   for(const p of treeNodes){const h=terrainHeight(p.x,p.z);dummy.position.set(p.x,h,p.z);dummy.scale.set(1,1,1);dummy.rotation.y=Math.random()*6.28;dummy.updateMatrix();treeInstances.setMatrixAt(treeCount,dummy.matrix);trunkInstances.setMatrixAt(treeCount,dummy.matrix);treeCount++;}
    buildingInstances.count=buildingCount;roofInstances.count=buildingCount;treeInstances.count=treeCount;trunkInstances.count=treeCount;
    scene.add(buildingInstances,roofInstances,treeInstances,trunkInstances);
    console.log('OSM objects loaded:',{roads,buildings,trees:treeCount});
@@ -425,7 +436,7 @@ function animate(now){
   const flightPath=Math.atan2(verticalVelocity,Math.max(vNow,1));
   const angleOfAttack=pitch-flightPath;
   const dynamicLift=THREE.MathUtils.clamp((vNow/stallSpeed)**2,0,3.2);
-  const liftCoefficient=THREE.MathUtils.clamp(.18+angleOfAttack*2.15,0,1.25);
+  const liftCoefficient=THREE.MathUtils.clamp(.68+angleOfAttack*2.4,0,1.45);
   const lift=9.81*dynamicLift*liftCoefficient;
   const verticalDrag=verticalVelocity*.10;
   verticalVelocity+=(lift*Math.cos(roll)-9.81-verticalDrag)*dt;
