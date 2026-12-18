@@ -579,12 +579,5 @@ requestAnimationFrame(()=>{if(terrainReady){document.getElementById('loading').s
   console.error('SHOHIN FLIGHT runtime error',error);
  }
 })();
-
- }catch(error){
-  loadingScreen.style.display='grid';
-  loadingScreen.textContent='ОШИБКА ИГРЫ: '+(error&&error.message?error.message:String(error));
-  console.error('SHOHIN FLIGHT runtime error',error);
- }
-})();
 </script>
 </body></html>
