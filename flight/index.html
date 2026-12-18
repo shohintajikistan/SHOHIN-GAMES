@@ -61,6 +61,11 @@
  if(!box)return;
  box.textContent='SHOHIN FLIGHT · ПРОВЕРКА ЗАПУСКА…';
  window.__shohinModuleStarted=false;
+ window.addEventListener('error',function(event){
+  var message=event.message||'неизвестная ошибка';
+  box.textContent='ОШИБКА JAVASCRIPT: '+message;
+  console.error('SHOHIN FLIGHT script error',event);
+ });
  setTimeout(function(){
   if(!window.__shohinModuleStarted){
    box.textContent='ОШИБКА: 3D-МОДУЛЬ НЕ ЗАПУСТИЛСЯ. ПРОВЕРЯЕМ БРАУЗЕР И ЗАГРУЗКУ…';
