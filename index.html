@@ -1,99 +1,56 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#050b18">
-<title>SHOHIN WORLD</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#071321"><title>SHOHIN WORLD</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030712;color:#eaf4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
-#view{position:fixed;inset:0;touch-action:none}canvas{display:block;width:100%;height:100%}
-.hud{position:fixed;z-index:2;left:14px;top:14px;right:14px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.brand,.status,.help,.controls button{background:rgba(5,14,30,.72);border:1px solid rgba(150,190,255,.2);backdrop-filter:blur(12px);box-shadow:0 8px 30px #0005}
-.brand{padding:10px 13px;border-radius:14px}.brand strong{display:block;letter-spacing:2px;font-size:15px}.brand small{color:#8da9c9;font-size:10px;letter-spacing:1.4px}
-.status{padding:9px 12px;border-radius:12px;color:#a9c7e9;font-size:11px;text-align:right;max-width:55%}
-.help{position:fixed;z-index:2;left:14px;bottom:14px;padding:9px 12px;border-radius:12px;color:#a9c1df;font-size:11px;pointer-events:none}
-.controls{position:fixed;z-index:3;right:14px;bottom:14px;display:flex;gap:8px}
-.controls button{pointer-events:auto;color:#eaf4ff;border-radius:13px;width:44px;height:44px;font-size:21px}
-#err{display:none;position:fixed;z-index:5;left:14px;right:14px;top:90px;padding:12px;border-radius:12px;background:#481b28;color:#ffdce4;font-size:12px}
-@media(min-width:700px){.hud{left:24px;right:24px;top:22px}.help{left:24px;bottom:22px}.controls{right:24px;bottom:22px}}
-</style>
-</head>
-<body>
-<div id="view"></div>
-<div class="hud"><div class="brand"><strong>SHOHIN WORLD</strong><small>PLANET EXPLORER · PHASE 01</small></div><div class="status" id="status">Подготовка 3D-мира…</div></div>
-<div class="help">Проводи пальцем — вращение планеты · Сведи/разведи пальцы — масштаб</div>
-<div class="controls"><button id="minus" aria-label="Уменьшить">−</button><button id="home" aria-label="Сбросить">⌂</button><button id="plus" aria-label="Увеличить">+</button></div>
-<div id="err"></div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050b16;color:#eef6ff;font-family:system-ui,Arial}#view{position:fixed;inset:0;touch-action:none}canvas{display:block}
+.top{position:fixed;z-index:3;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.brand,.status,.panel,.help,.btn{background:#071526d9;border:1px solid #91b8e633;backdrop-filter:blur(12px);box-shadow:0 8px 26px #0005}.brand{padding:9px 12px;border-radius:13px}.brand b{letter-spacing:2px}.brand small{display:block;font-size:9px;color:#9db9d8;letter-spacing:1.3px}.status{padding:9px 11px;border-radius:12px;font-size:11px;color:#c4d8ef}
+.panel{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,calc(100% - 30px));padding:18px;border-radius:20px}.panel h2{margin:0 0 5px;font-size:21px}.panel p{margin:0 0 14px;color:#a8bfd9;font-size:12px;line-height:1.45}.panel select,.panel button{width:100%;height:46px;border-radius:12px;border:1px solid #789bc455;background:#10243b;color:white;padding:0 12px;font-size:15px}.panel button{margin-top:10px;background:linear-gradient(120deg,#1479bd,#1766a0);font-weight:700;border:0}.panel .sub{font-size:10px;color:#89a7c8;margin-top:10px}
+#launch{display:none}.help{position:fixed;z-index:2;bottom:12px;left:12px;padding:9px 11px;border-radius:11px;font-size:10px;color:#a9c1da;pointer-events:none}.controls{position:fixed;z-index:3;right:12px;bottom:12px;display:flex;gap:7px}.controls button{width:42px;height:42px;border-radius:12px;background:#071526d9;color:white;border:1px solid #91b8e644;font-size:20px}
+#err{display:none;position:fixed;z-index:9;top:80px;left:12px;right:12px;padding:12px;background:#5b1c2a;border-radius:12px;font-size:12px}
+</style></head><body>
+<div id="view"></div><div class="top"><div class="brand"><b>SHOHIN WORLD</b><small>OPEN WORLD · COUNTRY SELECT</small></div><div class="status" id="status">Загрузка 3D…</div></div>
+<div class="panel" id="choose"><h2>Выбери страну</h2><p>Выбери место, откуда начнётся путешествие. После входа откроется большой процедурный мир с дорогами, домами, деревьями и рельефом.</p>
+<select id="country"><option value="tj">🇹🇯 Таджикистан — горы</option><option value="uz">🇺🇿 Узбекистан — равнины</option><option value="kg">🇰🇬 Кыргызстан — высокие горы</option><option value="kz">🇰🇿 Казахстан — степи</option><option value="tr">🇹🇷 Турция — зелёные холмы</option><option value="ae">🇦🇪 ОАЭ — пустыня</option><option value="us">🇺🇸 США — большие равнины</option><option value="gb">🇬🇧 Великобритания — зелёная местность</option><option value="de">🇩🇪 Германия — леса и поля</option><option value="jp">🇯🇵 Япония — горы и зелень</option><option value="fr">🇫🇷 Франция — долины</option><option value="ru">🇷🇺 Россия — леса</option></select>
+<button id="enter">Войти в мир</button><div class="sub">Пока это процедурная игровая местность, а не точная копия реальных улиц.</div></div>
+<div class="panel" id="launch"><h2 id="placeTitle">Мир готов</h2><p id="placeDesc">Свободно осматривай окрестности.</p><button id="back">Выбрать другую страну</button></div>
+<div class="help" id="help">Проводи пальцем по экрану — осмотр мира · кнопки + / − — приближение</div><div class="controls"><button id="minus">−</button><button id="plus">+</button></div><div id="err"></div>
 <script>
 (function(){
-const status=document.getElementById('status'),err=document.getElementById('err'),view=document.getElementById('view');
-function fail(message){err.style.display='block';err.textContent=message;status.textContent='3D-модуль не запустился';}
-const urls=[
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
-'https://unpkg.com/three@0.160.0/build/three.min.js',
-'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js'
-];
-function load(i){
- if(i>=urls.length){fail('Не удалось загрузить Three.js. Проверь интернет и нажми «Обновить».');return;}
- const s=document.createElement('script');s.src=urls[i];s.onload=()=>{try{start()}catch(e){fail('Ошибка 3D: '+e.message)}};s.onerror=()=>load(i+1);document.head.appendChild(s);
-}
-function start(){
- const THREE=window.THREE;if(!THREE){load(1);return;}
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x020611);
- const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,1000);camera.position.set(0,0,4.6);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;view.appendChild(renderer.domElement);
- const root=new THREE.Group();scene.add(root);
- const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
- const earthGeo=new THREE.SphereGeometry(1,96,64);
- const earthMat=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x26384c,shininess:12});
- const earth=new THREE.Mesh(earthGeo,earthMat);root.add(earth);
- const cloudMat=new THREE.MeshPhongMaterial({color:0xffffff,transparent:true,opacity:.17,depthWrite:false});
- const clouds=new THREE.Mesh(new THREE.SphereGeometry(1.008,72,48),cloudMat);root.add(clouds);
- const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.035,64,48),new THREE.MeshBasicMaterial({color:0x2878ff,transparent:true,opacity:.075,side:THREE.BackSide}));root.add(atmosphere);
- const ambient=new THREE.AmbientLight(0x8299bd,1.15);scene.add(ambient);
- const sun=new THREE.DirectionalLight(0xfff0d5,2.0);sun.position.set(4,2,5);scene.add(sun);
- const starsGeo=new THREE.BufferGeometry(),points=[];
- for(let i=0;i<1800;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(35+Math.random()*100);points.push(v.x,v.y,v.z)}
- starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
- scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xc8dcff,size:.13,transparent:true,opacity:.8,sizeAttenuation:true})));
- const textureUrls=[
- 'https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg',
- 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/earth_atmos_2048.jpg'
- ];
- function loadEarthTexture(i){
-  if(i>=textureUrls.length){status.textContent='Мир загружен · упрощённая поверхность';return;}
-  loader.load(textureUrls[i],t=>{t.colorSpace=THREE.SRGBColorSpace;earthMat.map=t;earthMat.needsUpdate=true;status.textContent='Земля загружена · вращай и исследуй';},undefined,()=>loadEarthTexture(i+1));
- }
- loadEarthTexture(0);
- loader.load('https://threejs.org/examples/textures/planets/earth_clouds_1024.png',t=>{t.colorSpace=THREE.SRGBColorSpace;cloudMat.map=t;cloudMat.alphaMap=t;cloudMat.needsUpdate=true;},undefined,()=>{});
- let targetZ=4.6,down=false,lastX=0,lastY=0,velX=0,velY=0,pinch=0;
- const pointers=new Map();
- function zoom(f){targetZ=Math.max(1.35,Math.min(9,targetZ*f))}
- renderer.domElement.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});renderer.domElement.setPointerCapture(e.pointerId);down=true;lastX=e.clientX;lastY=e.clientY;});
- renderer.domElement.addEventListener('pointermove',e=>{
-  if(!pointers.has(e.pointerId))return;
-  const old=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===1){const dx=e.clientX-lastX,dy=e.clientY-lastY;velY=dx*.004;velX=dy*.004;root.rotation.y+=velY;root.rotation.x=Math.max(-1.35,Math.min(1.35,root.rotation.x+velX));lastX=e.clientX;lastY=e.clientY;}
-  if(pointers.size===2){const a=[...pointers.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch)zoom(pinch/d);pinch=d;}
- });
- function release(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=0;if(!pointers.size)down=false;}
- renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointercancel',release);
- renderer.domElement.addEventListener('wheel',e=>{zoom(e.deltaY>0?1.12:.89);},{passive:true});
- document.getElementById('plus').onclick=()=>zoom(.82);document.getElementById('minus').onclick=()=>zoom(1.22);
- document.getElementById('home').onclick=()=>{targetZ=4.6;root.rotation.set(0,0,0)};
- function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
- addEventListener('resize',resize);
- let prev=0;
- function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-prev)/1000,.05)||0;prev=t;
-  if(!down){root.rotation.y+=.025*dt;root.rotation.y+=velY;root.rotation.x=Math.max(-1.35,Math.min(1.35,root.rotation.x+velX));velX*=.92;velY*=.92;}
-  clouds.rotation.y+=dt*.006;camera.position.z+=(targetZ-camera.position.z)*.12;renderer.render(scene,camera);
- }
- status.textContent='Загрузка поверхности планеты…';animate(0);
+const $=id=>document.getElementById(id),status=$('status'),err=$('err'),view=$('view');
+const scripts=['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js'];
+function load(i){if(i>=scripts.length){err.style.display='block';err.textContent='Не удалось загрузить 3D-библиотеку. Проверь интернет и обнови страницу.';return}let s=document.createElement('script');s.src=scripts[i];s.onload=()=>{try{init()}catch(e){err.style.display='block';err.textContent='Ошибка 3D: '+e.message}};s.onerror=()=>load(i+1);document.head.appendChild(s)}
+function init(){
+const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x9ac7e8);scene.fog=new T.Fog(0x9ac7e8,95,260);
+const camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,1200);camera.position.set(0,8,25);
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;view.appendChild(renderer.domElement);
+scene.add(new T.HemisphereLight(0xd9edff,0x68734e,1.45));const sun=new T.DirectionalLight(0xfff1d5,2.1);sun.position.set(-50,80,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const world=new T.Group();scene.add(world);let mode='select',country='tj',zoom=1,drag=false,lastX=0,lastY=0,rotY=0,rotX=-.12;
+const presets={tj:{name:'Таджикистан',desc:'Горная местность с высокими хребтами и долинами.',ground:0x75834b,road:0x333b40,peak:0x777d80,tree:0x315c36,house:0xd6c5a3,rough:1.5},uz:{name:'Узбекистан',desc:'Открытые равнины, поля, дороги и небольшие поселения.',ground:0xa5a06b,road:0x3a3a37,peak:0xb3a27c,tree:0x47713c,house:0xd5bd91,rough:.35},kg:{name:'Кыргызстан',desc:'Высокогорные долины и крутые склоны.',ground:0x72865b,road:0x343a3c,peak:0x92999b,tree:0x31543a,house:0xd2c3a4,rough:1.8},kz:{name:'Казахстан',desc:'Широкая степь и дальние холмы.',ground:0x9c965d,road:0x373a3a,peak:0x9e987b,tree:0x55713c,house:0xd0b88c,rough:.45},ae:{name:'ОАЭ',desc:'Песчаная пустыня с дорогами и поселениями.',ground:0xc5a16b,road:0x48413a,peak:0xb98f5c,tree:0x52713e,house:0xe0cba6,rough:.55},us:{name:'США',desc:'Просторная местность с шоссе и загородными домами.',ground:0x77905a,road:0x35393d,peak:0x8c9879,tree:0x315b32,house:0xcab99d,rough:.7},gb:{name:'Великобритания',desc:'Зелёные холмы и сельские дороги.',ground:0x6e925d,road:0x3b4141,peak:0x87947a,tree:0x2d5934,house:0xb9b3a0,rough:.6},de:{name:'Германия',desc:'Лесистые холмы и небольшие поселения.',ground:0x688452,road:0x373d40,peak:0x84917c,tree:0x285333,house:0xd0c5ae,rough:.65},jp:{name:'Япония',desc:'Зелёные склоны и горная местность.',ground:0x668b5a,road:0x3b4145,peak:0x8e9992,tree:0x285b39,house:0xc9c5b5,rough:1.1},fr:{name:'Франция',desc:'Зелёные долины и холмы.',ground:0x82965c,road:0x3c4140,peak:0x989987,tree:0x39613b,house:0xd1c2a4,rough:.6},ru:{name:'Россия',desc:'Лесная равнина с холмами и дорогами.',ground:0x607d4d,road:0x343b3d,peak:0x88917f,tree:0x244d2e,house:0xc7b99d,rough:.8},tr:{name:'Турция',desc:'Зелёные холмы, долины и извилистые дороги.',ground:0x78905a,road:0x3b4141,peak:0x99947f,tree:0x3a6338,house:0xd1bd9c,rough:.8}};
+const mats={};let chunks=new Map(),chunkSize=90,centerX=0,centerZ=0;
+function mat(color,rough=.9){return new T.MeshStandardMaterial({color,roughness:rough})}
+function seeded(x,z){let n=Math.sin(x*127.1+z*311.7+country.charCodeAt(0)*17)*43758.5453;return n-Math.floor(n)}
+function height(x,z,p){let hills=(Math.sin(x*.045)*Math.cos(z*.037)+Math.sin((x+z)*.018)*.5)*p.rough*2.2;let ridge=country==='tj'||country==='kg'||country==='jp'?Math.pow(Math.max(0,Math.sin(x*.012+z*.009)),2)*p.rough*10:0;return hills+ridge}
+function makeTree(x,y,z,p,s){let g=new T.Group();let trunk=new T.Mesh(new T.CylinderGeometry(.12*s,.18*s,1.25*s,6),mat(0x63452d));trunk.position.y=.62*s;trunk.castShadow=true;g.add(trunk);for(let k=0;k<3;k++){let cone=new T.Mesh(new T.ConeGeometry((.85-k*.13)*s,1.5*s,7),mat(p.tree));cone.position.y=(1.35+k*.47)*s;cone.castShadow=true;g.add(cone)}g.position.set(x,y,z);return g}
+function makeHouse(x,y,z,p,r){let g=new T.Group(),w=2.3+r*1.3,d=2+r;let body=new T.Mesh(new T.BoxGeometry(w,1.7,d),mat(p.house));body.position.y=.85;body.castShadow=true;body.receiveShadow=true;g.add(body);let roof=new T.Mesh(new T.ConeGeometry(Math.max(w,d)*.78,.9,4),mat(0x795444));roof.rotation.y=Math.PI/4;roof.position.y=2.1;roof.castShadow=true;g.add(roof);let door=new T.Mesh(new T.BoxGeometry(.42,.9,.06),mat(0x493629));door.position.set(.25,.45,d/2+.035);g.add(door);g.position.set(x,y,z);g.rotation.y=r*6;return g}
+function buildChunk(cx,cz,p){let group=new T.Group();group.position.set(cx*chunkSize,0,cz*chunkSize);let geo=new T.PlaneGeometry(chunkSize,chunkSize,18,18);geo.rotateX(-Math.PI/2);let pos=geo.attributes.position;for(let i=0;i<pos.count;i++){let x=pos.getX(i)+cx*chunkSize,z=pos.getZ(i)+cz*chunkSize;pos.setY(i,height(x,z,p))}geo.computeVertexNormals();let terrain=new T.Mesh(geo,mat(p.ground));terrain.receiveShadow=true;group.add(terrain);
+const roadMat=mat(p.road,.95),lineMat=mat(0xe6d8a4);let road=new T.Mesh(new T.PlaneGeometry(8,chunkSize),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,height(cx*chunkSize,cz*chunkSize,p)+.08,0);road.receiveShadow=true;group.add(road);
+let shoulder=new T.Mesh(new T.PlaneGeometry(10,chunkSize),mat(0x817b5d));shoulder.rotation.x=-Math.PI/2;shoulder.position.set(0,road.position.y-.025,0);group.add(shoulder);road.position.y+=.035;
+for(let z=-chunkSize/2;z<chunkSize/2;z+=12){let stripe=new T.Mesh(new T.BoxGeometry(.16,.035,5),lineMat);stripe.position.set(0,road.position.y+.04,z);group.add(stripe)}
+for(let i=0;i<22;i++){let lx=(seeded(cx*91+i,cz*73)-.5)*chunkSize,lz=(seeded(cx*31+i,cz*83)-.5)*chunkSize;if(Math.abs(lx)<8)lx+=lx<0?-11:11;let wx=cx*chunkSize+lx,wz=cz*chunkSize+lz,y=height(wx,wz,p);if(seeded(i+cx*13,cz*17)>.74){group.add(makeHouse(lx,y,lz,p,seeded(i,cz)))}else{group.add(makeTree(lx,y,lz,p,.7+seeded(i+cx,cz)*.9))}}
+for(let i=0;i<8;i++){let x=(seeded(i+cx*9,cz*5)-.5)*chunkSize,z=(seeded(i+cx*7,cz*11)-.5)*chunkSize;if(Math.abs(x)>7){let rock=new T.Mesh(new T.DodecahedronGeometry(1+seeded(i,cz)*3,1),mat(p.peak));rock.position.set(x,height(cx*chunkSize+x,cz*chunkSize+z,p)+.5,z);rock.scale.y=1.3;rock.castShadow=true;group.add(rock)}}
+return group}
+function clearWorld(){for(const g of chunks.values()){world.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}chunks.clear()}
+function refreshChunks(px,pz){let cx=Math.floor(px/chunkSize),cz=Math.floor(pz/chunkSize),p=presets[country];for(let x=cx-1;x<=cx+1;x++)for(let z=cz-1;z<=cz+1;z++){let key=x+','+z;if(!chunks.has(key)){let g=buildChunk(x,z,p);chunks.set(key,g);world.add(g)}}for(const [key,g] of chunks){let a=key.split(',').map(Number);if(Math.abs(a[0]-cx)>1||Math.abs(a[1]-cz)>1){world.remove(g);chunks.delete(key)}}}
+let target=new T.Vector3(0,3,0),cameraDistance=26,orbitY=0,orbitX=-.16,lookX=0,lookZ=0;
+function enter(){country=$('country').value;const p=presets[country];clearWorld();scene.background=new T.Color(country==='ae'?0xe4bb83:0x9ac7e8);scene.fog.color.copy(scene.background);scene.fog.near=100;scene.fog.far=270;mode='world';$('choose').style.display='none';$('launch').style.display='block';$('placeTitle').textContent='Ты в стране: '+p.name;$('placeDesc').textContent=p.desc+' Мир расширяется вокруг камеры по мере перемещения. Сейчас можно осмотреть созданную местность.';status.textContent=p.name+' · открытый мир';cameraDistance=25;lookX=0;lookZ=0;orbitY=0;orbitX=-.14;refreshChunks(0,0)}
+$('enter').onclick=enter;$('back').onclick=()=>{$('launch').style.display='none';$('choose').style.display='block';mode='select';status.textContent='Выбери страну'}; 
+function zoom(f){cameraDistance=Math.max(8,Math.min(70,cameraDistance*f))}
+$('plus').onclick=()=>zoom(.82);$('minus').onclick=()=>zoom(1.22);
+const pointers=new Map();renderer.domElement.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});lastX=e.clientX;lastY=e.clientY;drag=true;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;let old=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){let dx=e.clientX-lastX,dy=e.clientY-lastY;orbitY-=dx*.005;orbitX=Math.max(-.95,Math.min(.65,orbitX+dy*.004));lastX=e.clientX;lastY=e.clientY}else if(pointers.size===2){let a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(window.prevPinch)zoom(window.prevPinch/d);window.prevPinch=d}});
+function up(e){pointers.delete(e.pointerId);if(pointers.size<2)window.prevPinch=0;if(!pointers.size)drag=false}renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',up);renderer.domElement.addEventListener('wheel',e=>zoom(e.deltaY>0?1.1:.9),{passive:true});
+let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04)||0;last=t;if(mode==='world'){let p=presets[country],cx=lookX,cz=lookZ;refreshChunks(cx,cz);let ground=height(cx,cz,p);let horizontal=Math.cos(orbitX)*cameraDistance;camera.position.set(cx+Math.sin(orbitY)*horizontal,ground+3+Math.sin(-orbitX)*cameraDistance,cz+Math.cos(orbitY)*horizontal);camera.lookAt(cx,ground+2,cz)}else{camera.position.set(Math.sin(t*.00008)*.12,0,4.6);camera.lookAt(0,0,0)}renderer.render(scene,camera)}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);status.textContent='Модуль 3D готов · выбери страну';animate(0);
 }
 load(0);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
