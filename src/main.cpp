@@ -5,7 +5,7 @@
 #include <vector>
 
 static constexpr int SW=1280, SH=720;
-static constexpr float PI=3.14159265f;
+static constexpr float SH_PI=3.14159265f;
 static float clampf(float v,float a,float b){return std::max(a,std::min(b,v));}
 static float hash2(int x,int z){
  unsigned int n=(unsigned int)(x*374761393u+z*668265263u);
