@@ -253,66 +253,90 @@ try{
   console.log('Topo map tiles:',loaded.filter(Boolean).length+'/'+loaded.length);
  }
  loadSurfaceMap();
- // Детальные объекты OpenStreetMap вокруг Душанбе: настоящие дороги, здания, деревья и леса.
- async function loadLocalOSM(){
-  const bbox='38.45,68.65,38.62,68.95';
-  const query='[out:json][timeout:25];(way["highway"]('+bbox+');way["building"]('+bbox+');node["natural"="tree"]('+bbox+');way["landuse"="forest"]('+bbox+'););out body geom;';
-  try{
-   const response=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query));
-   if(!response.ok)throw new Error('OSM HTTP '+response.status);
-   const data=await response.json(),elements=data.elements||[];
-   const roadMaterial=new THREE.LineBasicMaterial({color:0x514d47,transparent:true,opacity:.9});
-   const mainRoadMaterial=new THREE.LineBasicMaterial({color:0xddd0a8,transparent:true,opacity:.98});
-   const buildingMaterial=mat(0xbab7ad,.92),roofMaterial=mat(0x756e66,.9);
-   const roadTypes=new Set(['motorway','trunk','primary','secondary','tertiary','residential','unclassified','service']);
-   let roads=0,buildings=0,treeNodes=[];
-   const toWorld=(node)=>({x:(node.lon-homeLon)*lonMeters,z:(homeLat-node.lat)*latMeters});
-   const treeGeo=new THREE.ConeGeometry(5,18,6);treeGeo.translate(0,9,0);
-   const trunkGeo=new THREE.CylinderGeometry(1.1,1.5,7,5);trunkGeo.translate(0,3.5,0);
-   const treeMat=mat(0x315b37,1),trunkMat=mat(0x70523a,1);
-   const treeInstances=new THREE.InstancedMesh(treeGeo,treeMat,650);
-   const trunkInstances=new THREE.InstancedMesh(trunkGeo,trunkMat,650);
-   const dummy=new THREE.Object3D();let treeCount=0;
-   const buildingInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),buildingMaterial,900);
-   const roofInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),roofMaterial,900);
-   let buildingCount=0;
-   for(const el of elements){
-    if(el.type==='way'&&el.geometry&&el.geometry.length>1&&el.tags?.highway&&roadTypes.has(el.tags.highway)&&roads<1800){
-     const pts=el.geometry.map(toWorld);
-     const verts=[];
-     for(let i=0;i<pts.length;i++){const p=pts[i];verts.push(p.x,terrainHeight(p.x,p.z)+7,p.z);}
-     const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
-     const material=['motorway','trunk','primary'].includes(el.tags.highway)?mainRoadMaterial:roadMaterial;
-     scene.add(new THREE.Line(geometry,material));roads++;
-    }else if(el.type==='way'&&el.geometry&&el.tags?.building&&buildings<900){
-     const pts=el.geometry.map(toWorld);let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
-     for(const p of pts){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);}
-     const w=maxX-minX,d=maxZ-minZ;if(w<4||d<4||w>180||d>180)continue;
-     const x=(minX+maxX)/2,z=(minZ+maxZ)/2,h=Math.max(5,Math.min(38,Number(el.tags['building:levels']||2)*3.1));
-     dummy.position.set(x,terrainHeight(x,z)+h/2,z);dummy.scale.set(w,h,d);dummy.rotation.y=0;dummy.updateMatrix();buildingInstances.setMatrixAt(buildingCount,dummy.matrix);
-     dummy.position.y+=h/2+0.7;dummy.scale.set(w*.96,1.4,d*.96);dummy.updateMatrix();roofInstances.setMatrixAt(buildingCount,dummy.matrix);
-     buildingCount++;
-    }else if(el.type==='way'&&el.tags?.landuse==='forest'&&el.geometry&&treeNodes.length<650){
-     const pts=el.geometry.map(toWorld);let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
-     for(const p of pts){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);}
-     for(let n=0;n<55&&treeNodes.length<650;n++){
-      const x=minX+Math.random()*(maxX-minX),z=minZ+Math.random()*(maxZ-minZ);
-      let inside=false;
-      for(let i=0,j=pts.length-1;i<pts.length;j=i++){
-       if(((pts[i].z>z)!==(pts[j].z>z))&&(x<(pts[j].x-pts[i].x)*(z-pts[i].z)/(pts[j].z-pts[i].z)+pts[i].x))inside=!inside;
-      }
-      if(inside)treeNodes.push({x,z});
-     }
-    }else if(el.type==='node'&&el.tags?.natural==='tree'&&treeNodes.length<650){treeNodes.push(toWorld(el));}
+ // Игровой город Душанбе: декоративные дома, улицы и деревья без тяжёлой загрузки OSM.
+ // Повторяющиеся объекты рисуются через InstancedMesh — это экономит ресурсы телефона.
+ function buildGameCity(){
+  let seed=73129;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const roadMat=new THREE.MeshStandardMaterial({color:0x343b43,roughness:.96});
+  const sidewalkMat=new THREE.MeshStandardMaterial({color:0xb6b4a8,roughness:1});
+  const lineMat=new THREE.MeshBasicMaterial({color:0xf4df9b});
+  const roadGroup=new THREE.Group();scene.add(roadGroup);
+  function road(x1,z1,x2,z2,width=18){
+   const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);
+   const midX=(x1+x2)/2,midZ=(z1+z2)/2;
+   const y=terrainHeight(midX,midZ)+3.5;
+   const slab=new THREE.Mesh(new THREE.BoxGeometry(width,1.2,len),roadMat);
+   slab.position.set(midX,y,midZ);slab.rotation.y=angle;roadGroup.add(slab);
+   const dash=new THREE.Mesh(new THREE.BoxGeometry(.8,.25,len*.72),lineMat);
+   dash.position.set(midX,y+.72,midZ);dash.rotation.y=angle;roadGroup.add(dash);
+  }
+  // Широкие проспекты и сетка кварталов.
+  for(let k=-4;k<=4;k++){
+   const p=k*760;
+   road(-3600,p,3600,p,k%2===0?20:13);
+   road(p,-3600,p,3600,k%2===0?20:13);
+  }
+  // Два диагональных проспекта, чтобы город выглядел живее.
+  road(-3500,-2500,3500,2500,24);
+  road(-3500,2500,3500,-2500,20);
+  const wallGeo=new THREE.BoxGeometry(1,1,1);
+  const wallMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88});
+  const roofsMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9});
+  const houses=new THREE.InstancedMesh(wallGeo,wallMat,760);
+  const roofs=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),roofsMat,760);
+  const dummy=new THREE.Object3D();
+  const palettes=[0xe8d7b6,0xd6c5a4,0xc5d4d2,0xe1c9a8,0xb9c8c9,0xd8d6ca,0xd9bca9];
+  let count=0;
+  for(let z=-3300;z<=3300&&count<760;z+=150){
+   for(let x=-3300;x<=3300&&count<760;x+=150){
+    // Оставляем свободные коридоры под проспекты и площади.
+    if(Math.abs((x+380)%760)<95||Math.abs((z+380)%760)<95)continue;
+    if(rnd()<.28)continue;
+    const px=x+(rnd()-.5)*75,pz=z+(rnd()-.5)*75;
+    const w=35+rnd()*55,d=35+rnd()*55,h=10+rnd()*52;
+    const base=terrainHeight(px,pz);
+    dummy.position.set(px,base+h/2+2,pz);dummy.scale.set(w,h,d);dummy.rotation.y=(rnd()-.5)*.25;dummy.updateMatrix();
+    houses.setMatrixAt(count,dummy.matrix);
+    houses.setColorAt(count,new THREE.Color(palettes[Math.floor(rnd()*palettes.length)]));
+    dummy.position.set(px,base+h+3,pz);dummy.scale.set(w*1.06,2.2,d*1.06);dummy.rotation.y=0;dummy.updateMatrix();
+    roofs.setMatrixAt(count,dummy.matrix);
+    roofs.setColorAt(count,new THREE.Color([0x9b6250,0x777d83,0x5b6870,0xb07b55][Math.floor(rnd()*4)]));
+    count++;
    }
-   for(const p of treeNodes){const h=terrainHeight(p.x,p.z);dummy.position.set(p.x,h,p.z);dummy.scale.set(1,1,1);dummy.rotation.y=Math.random()*6.28;dummy.updateMatrix();treeInstances.setMatrixAt(treeCount,dummy.matrix);trunkInstances.setMatrixAt(treeCount,dummy.matrix);treeCount++;}
-   buildingInstances.count=buildingCount;roofInstances.count=buildingCount;treeInstances.count=treeCount;trunkInstances.count=treeCount;
-   scene.add(buildingInstances,roofInstances,treeInstances,trunkInstances);
-   console.log('OSM objects loaded:',{roads,buildings,trees:treeCount});
-   flightStatus.textContent='OPENSTREETMAP · ДОРОГИ '+roads+' · ДОМА '+buildingCount+' · ДЕРЕВЬЯ '+treeCount;
-  }catch(error){console.warn('OSM detail layer unavailable:',error);flightStatus.textContent='РЕАЛЬНАЯ КАРТА · ЛОКАЛЬНЫЕ 3D-ДЕТАЛИ НЕДОСТУПНЫ';}
+  }
+  houses.count=count;roofs.count=count;houses.castShadow=false;roofs.castShadow=false;
+  scene.add(houses,roofs);
+  // Игровые деревья: два оттенка кроны и короткие стволы.
+  const treeGeo=new THREE.ConeGeometry(8,27,6);treeGeo.translate(0,15,0);
+  const trunkGeo=new THREE.CylinderGeometry(1.5,2,9,5);trunkGeo.translate(0,4.5,0);
+  const treeMat=new THREE.MeshStandardMaterial({color:0x4d8a50,roughness:1});
+  const trunkMat=new THREE.MeshStandardMaterial({color:0x79563a,roughness:1});
+  const treeTop=new THREE.InstancedMesh(treeGeo,treeMat,620);
+  const treeTrunk=new THREE.InstancedMesh(trunkGeo,trunkMat,620);
+  let trees=0;
+  for(let i=0;i<620;i++){
+   const x=(rnd()-.5)*7600,z=(rnd()-.5)*7600;
+   // Небольшие зелёные зоны и аллеи между кварталами.
+   if(Math.abs((x+380)%760)<115&&Math.abs((z+380)%760)<115)continue;
+   const y=terrainHeight(x,z);
+   dummy.position.set(x,y,z);const scale=.65+rnd()*.85;
+   dummy.scale.set(scale,scale,scale);dummy.rotation.y=rnd()*Math.PI*2;dummy.updateMatrix();
+   treeTop.setMatrixAt(trees,dummy.matrix);treeTrunk.setMatrixAt(trees,dummy.matrix);trees++;
+  }
+  treeTop.count=trees;treeTrunk.count=trees;scene.add(treeTop,treeTrunk);
+  // Небольшие игровые ориентиры — площадь и цветные здания у аэропорта.
+  const landmarkColors=[0x58a6b8,0xe3b75f,0xd67e62];
+  for(let i=0;i<3;i++){
+   const x=1150+i*170,z=-850-i*95,h=55+i*24;
+   const b=new THREE.Mesh(new THREE.BoxGeometry(95,h,90),new THREE.MeshStandardMaterial({color:landmarkColors[i],roughness:.72}));
+   b.position.set(x,terrainHeight(x,z)+h/2+3,z);scene.add(b);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(100,5,95),mat(0xf0e5d0));
+   cap.position.set(x,b.position.y+h/2+2,z);scene.add(cap);
+  }
+  flightStatus.textContent='ИГРОВОЙ ГОРОД · '+count+' ДОМОВ · '+trees+' ДЕРЕВЬЕВ';
+  console.log('Decorative game city:',{buildings:count,trees});
  }
- loadLocalOSM();
  function detailHeightAt(x,z){
   const gx=THREE.MathUtils.clamp((x/detailSize+.5)*detailSegments,0,detailSegments);
   const gz=THREE.MathUtils.clamp((z/detailSize+.5)*detailSegments,0,detailSegments);
@@ -322,6 +346,7 @@ try{
   return THREE.MathUtils.lerp(THREE.MathUtils.lerp(aa,bb,fx),THREE.MathUtils.lerp(dd,ee,fx),fz);
  }
  window.terrainHeight=(x,z)=>Math.abs(x)<=4000&&Math.abs(z)<=4000?detailHeightAt(x,z):countryHeightAt(x,z);
+ buildGameCity();
  terrainReady=true;
 }catch(err){
  console.error('Country DEM load failed:',err);
