@@ -40,7 +40,29 @@ const cost=(type,level)=>[1200+level*900,1800+level*1600,2200+level*2000,3200+le
 function buy(type){if(!core)return;const ok=core._airport_buy(type);if(ok)updateShop();else{const b=document.getElementById(buttons[type][0]);b.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:180})}}
 buttons.forEach(([id,type])=>document.getElementById(id).onclick=()=>buy(type));
 function updateShop(){if(!core)return;const levels=[core._airport_terminal(),core._airport_runway(),core._airport_fleet(),core._airport_routes()],max=[5,4,5,5];buttons.forEach(([id,type,label])=>{const b=document.getElementById(id),lv=levels[type];b.textContent=['🏢','🛫','✈','🌍'][type]+' '+label+' · '+(lv>=max[type]?'МАКС': '$'+cost(type,lv)+' · ур. '+lv);b.disabled=lv>=max[type]});rebuildBuildings(...levels)}
-async function boot(){try{const mod=await import('../airport-core.js');core=await mod.default();core._airport_reset();updateShop();document.getElementById('start').onclick=()=>document.getElementById('launch').style.display='none';animate()}catch(e){document.getElementById('phase').textContent='ОШИБКА ЗАГРУЗКИ ЯДРА';console.error(e)}}
+function enterMode(mode){
+ if(!core){document.getElementById('loadError').style.display='block';return}
+ document.getElementById('launch').style.display='none';
+ document.getElementById('controls').style.display=mode==='pilot'?'flex':'none';
+ document.getElementById('build').style.display=mode==='manager'?'grid':'none';
+ document.getElementById('hint').textContent=mode==='pilot'?'Газ — разгон · ▲ — поднять нос · ◀ ▶ — поворот':'РЕЖИМ УПРАВЛЕНИЯ АЭРОПОРТОМ · строй и улучшай';
+ document.getElementById('phase').textContent=mode==='pilot'?'РЕЖИМ ПИЛОТА':'УПРАВЛЕНИЕ АЭРОПОРТОМ';
+}
+document.getElementById('pilotMode').onclick=()=>enterMode('pilot');
+document.getElementById('managerMode').onclick=()=>enterMode('manager');
+async function boot(){try{
+ const mod=await import('../airport-core.js');
+ core=await mod.default();
+ if(!core)throw new Error('WebAssembly module did not initialize');
+ core._airport_reset();
+ updateShop();
+ animate();
+}catch(e){
+ document.getElementById('phase').textContent='ОШИБКА ЗАГРУЗКИ ЯДРА';
+ document.getElementById('loadError').style.display='block';
+ document.getElementById('loadError').textContent='Ошибка: '+(e&&e.message?e.message:String(e));
+ console.error('SHOHIN airport core:',e);
+}}
 function animate(now=performance.now()){requestAnimationFrame(animate);if(!core)return;const dt=Math.min((now-last)/1000,.05);last=now;const steer=(controls.right?1:0)-(controls.left?1:0),pitch=(controls.up?1:0)-(controls.down?1:0);core._airport_step(dt,Number(throttle.value),steer,pitch,0);
 const x=core._airport_x(),y=core._airport_y(),z=core._airport_z(),heading=core._airport_heading();plane.position.set(x,y+1.1,z);plane.rotation.set(-core._airport_pitch(),heading,core._airport_roll());camTarget.set(x,y+3,z);desired.set(x-Math.sin(heading)*42,y+17,z-Math.cos(heading)*42);camera.position.lerp(desired,1-Math.exp(-dt*2.4));camera.lookAt(camTarget);
 const speed=core._airport_speed(),fuel=core._airport_fuel(),money=core._airport_money(),flights=core._airport_flights(),phase=core._airport_phase();document.getElementById('phase').textContent=phaseText[phase]||phaseText[0];document.getElementById('stats').innerHTML='💰 $'+Math.floor(money).toLocaleString('en-US')+'<br>✈ '+flights+' рейсов · ⛽ '+Math.floor(fuel)+'% · '+Math.round(speed*3.6)+' км/ч';updateShop();renderer.render(scene,camera)}
