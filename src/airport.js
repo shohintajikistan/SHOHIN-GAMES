@@ -4,11 +4,37 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
   const sun=new T.DirectionalLight(0xffedce,2.25);sun.position.set(-350,550,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-900;sun.shadow.camera.right=900;sun.shadow.camera.top=900;sun.shadow.camera.bottom=-900;scene.add(sun);
   const mat=(c,r=.8,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   const grass=mat(0x65945c),asphalt=mat(0x303a43),concrete=mat(0xaeb6b8),white=mat(0xf6f1df),yellow=mat(0xf4bd43),glass=mat(0x4b91a7,.22,.24),roof=mat(0xdce4e8,.5,.18),blue=mat(0x17648a,.35,.2),dark=mat(0x172630),skin=mat(0xd6a47c),shirt=mat(0x3977a8),pants=mat(0x273548),vest=mat(0xe6a52c),red=mat(0xb83b32);
+  // Procedural PBR surface maps: subtle grain keeps large surfaces from looking like flat plastic.
+  function surfaceTexture(base,grain,repeatX,repeatY){
+    const c=document.createElement('canvas');c.width=512;c.height=512;const q=c.getContext('2d');
+    q.fillStyle=base;q.fillRect(0,0,512,512);
+    let seed=731;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+    for(let i=0;i<18000;i++){const a=.025+rand()*.11;q.fillStyle=grain.replace('ALPHA',a.toFixed(3));q.fillRect(rand()*512,rand()*512,1+rand()*3,1+rand()*2)}
+    const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(repeatX,repeatY);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+  }
+  const asphaltMap=surfaceTexture('#343b40','rgba(8,12,15,ALPHA)',5,48);
+  const concreteMap=surfaceTexture('#aeb5b6','rgba(45,55,58,ALPHA)',12,12);
+  const grassMap=surfaceTexture('#66875a','rgba(22,48,17,ALPHA)',35,35);
+  asphalt.map=asphaltMap;asphalt.roughness=.94;concrete.map=concreteMap;concrete.roughness=.88;grass.map=grassMap;grass.roughness=1;
+  glass.color.set(0x9bc5d2);glass.metalness=.32;glass.roughness=.12;glass.transparent=true;glass.opacity=.62;
+  roof.roughness=.32;roof.metalness=.22;
   const floor=new T.Mesh(new T.PlaneGeometry(6200,6200),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.35;floor.receiveShadow=true;scene.add(floor);
   function box(parent,w,h,d,m,x,y,z){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
   function cylinder(parent,rt,rb,h,m,x,y,z,n=12){const o=new T.Mesh(new T.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
   // Twin runways, taxiways and a broad apron.
   for(const x of [-185,185]){box(scene,92,.35,3900,asphalt,x,0,0);for(let z=-1870;z<1870;z+=88)box(scene,2,.06,38,white,x,.22,z);for(const side of [-43,43])box(scene,1.8,.06,3860,white,x+side,.22,0);for(let z=-1850;z<1850;z+=55)for(const side of [-49,49]){const l=new T.Mesh(new T.SphereGeometry(.8,7,6),mat(0xfff4c5,.25));l.position.set(x+side,.8,z);scene.add(l)}}
+  // Apron stand markings, taxi guidance lines and runway touchdown rubber.
+  for(let stand=0;stand<7;stand++){
+    const x=-245+stand*68;
+    const line=box(scene,1.1,.035,155,yellow,x,.16,-780);line.material=yellow;
+    box(scene,38,.04,1.2,white,x,.17,-850);box(scene,38,.04,1.2,white,x,.17,-710);
+    for(let side of [-17,17])box(scene,1,.04,140,white,x+side,.17,-780);
+    box(scene,18,.08,1.5,mat(0xf3f3e8),x,.2,-858);
+  }
+  for(const x of [-185,185]){
+    for(let z of [-1730,-1690,1690,1730])for(let k=-8;k<=8;k++)box(scene,2,.045,18,white,x+k*4,.205,z);
+    for(let z=-420;z<420;z+=38)box(scene,1.1,.045,18,yellow,x,.205,z);
+  }
   box(scene,520,.24,440,concrete,-40,-.12,-780);box(scene,90,.22,750,asphalt,-170,0,-380);
   // Terminal with glass concourse, concourse wings, jet bridges and control tower.
   const terminal=new T.Group();scene.add(terminal);
@@ -75,6 +101,19 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
   for(let i=0;i<25;i++){const x=-850+(i*83)%1700,z=-1320-(i%4)*110,h=35+(i*37)%125;box(scene,26+(i%3)*8,h,26,mat([0x8799a5,0x9eaaae,0x687f8d][i%3]),x,h/2,z);for(let y=12;y<h-8;y+=18)box(scene,27+(i%3)*8,.8,27,glass,x,y,z)}
   for(let i=0;i<34;i++){const x=-900+(i*57)%1800,z=-600-(i%5)*125;cylinder(scene,1.1,.8,12,mat(0x74543a),x,6,z,7);const crown=new T.Mesh(new T.SphereGeometry(6,7,6),mat(0x28764c));crown.scale.set(.55,1.2,.55);crown.position.set(x,15,z);scene.add(crown)}
   // Aircraft model, facing runway direction.
+  // Fine terminal facade rhythm, glass mullions and entrance canopy.
+  for(let i=0;i<25;i++){
+    const x=-255+i*15.4;
+    box(terminal,1.1,15,1.1,mat(0x82949a,.35,.55),x,10,-995);
+    box(terminal,1.1,15,1.1,mat(0x82949a,.35,.55),x,10,-1085);
+  }
+  for(let i=0;i<9;i++){
+    const x=-250+i*45;
+    cylinder(terminal,1.35,1.55,22,white,x,11,-991,12);
+    cylinder(terminal,1.35,1.55,22,white,x,11,-1089,12);
+  }
+  box(terminal,405,2,18,roof,-70,22,-990);
+  box(terminal,405,2,18,roof,-70,22,-1090);
   function makePlane(color=0xf0f2f3,accent=0xc63c32){const g=new T.Group();scene.add(g);const fus=mat(color,.38,.16),trim=mat(accent,.4,.12);const body=new T.Mesh(new T.CylinderGeometry(2.25,2.65,30,16),fus);body.rotation.x=Math.PI/2;g.add(body);const nose=new T.Mesh(new T.SphereGeometry(2.35,14,10),fus);nose.scale.set(1,.8,1.7);nose.position.z=15;g.add(nose);box(g,2.1,.18,3,trim,0,0,-14);box(g,45,.45,7,fus,0,0,-1);box(g,13,.35,5,fus,0,0,-12);box(g,1,6,5,trim,0,3,-12);for(const x of [-12,12]){const eng=new T.Mesh(new T.CylinderGeometry(1.8,1.8,6,12),mat(0x59636a,.45,.45));eng.rotation.x=Math.PI/2;eng.position.set(x,-2,-1);g.add(eng)}const cockpit=new T.Mesh(new T.SphereGeometry(1.7,10,8),glass);cockpit.scale.set(1,.48,.55);cockpit.position.set(0,1.65,16);g.add(cockpit);for(const x of [-1.7,1.7])for(const z of [-9,-4,1,6,11]){const win=new T.Mesh(new T.SphereGeometry(.23,6,5),glass);win.position.set(x,1.1,z);g.add(win)}return g}
   const fleetColors=[[0xf1f1ed,0xc83a32],[0xe6edf2,0x17648a],[0xf2e9d6,0x9c3131],[0xe8edf0,0x2d6b55],[0xf1f1ed,0x293e69]];
   const planes=fleetColors.map(c=>makePlane(...c));planes.forEach((p,i)=>{p.scale.setScalar(i===0?1.18:1);p.position.set(-185+i*72,2,-810-(i%2)*75);if(i%2)p.rotation.y=Math.PI});
@@ -147,6 +186,6 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
     tug.position.x=-150+Math.sin(timer*.25)*60;tug.position.z=-760+Math.cos(timer*.25)*30;shuttle.position.x=-40+Math.sin(timer*.18)*130;shuttle.position.z=-820+Math.cos(timer*.18)*45;fuel.position.x=60+Math.sin(timer*.2)*35;fuel.position.z=-740+Math.cos(timer*.2)*25;carts.forEach((c,i)=>{c.position.x=-110+i*40+Math.sin(timer*.4+i)*16;c.position.z=-700+i*28+Math.cos(timer*.4+i)*12});
     wind.rotation.y=Math.sin(timer*.5)*.18;planes.slice(0,2).forEach((p,i)=>{if(jobs[i].state==='boarding'||jobs[i].state==='checkin'){p.position.y=2;p.rotation.y=Math.sin(timer*.25)*.015}});
     if(boardTimer>5){boardTimer=0;drawBoard(arrivalsBoard,Math.floor(timer/5)%6);drawBoard(departuresBoard,(Math.floor(timer/5)+2)%6);refresh()}
-    const orbit=780,horizontal=orbit*Math.cos(camPitch);camera.position.set(Math.sin(camYaw)*horizontal,orbit*Math.sin(camPitch),Math.cos(camYaw)*horizontal-880);camera.lookAt(lookAt);
+    const orbit=650,horizontal=orbit*Math.cos(camPitch);camera.position.set(Math.sin(camYaw)*horizontal,orbit*Math.sin(camPitch),Math.cos(camYaw)*horizontal-880);camera.lookAt(lookAt);
   },dispose(){for(const id of ['terminal','gate','planeBuy','runway','mission','route'])ui(id).onclick=null;renderer.domElement.removeEventListener('pointerdown',onDown);renderer.domElement.removeEventListener('pointermove',onMove);renderer.domElement.removeEventListener('pointerup',onUp);renderer.domElement.removeEventListener('pointercancel',onUp)}};
 }
