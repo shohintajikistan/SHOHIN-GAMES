@@ -1,4 +1,4 @@
-name: Build and deploy SHOHIN IDLE AIRPORT
+name: Build and deploy SHOHIN GAMES
 on:
   push:
     branches: [main]
@@ -15,16 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Emscripten
-        uses: mymindstorm/setup-emsdk@v14
-      - name: Compile C++ airport simulation to WebAssembly
+      - uses: actions/configure-pages@v5
+      - name: Prepare browser game
         run: |
           mkdir -p dist
-          em++ src/airport_core.cpp -O3 -std=c++17 -sMODULARIZE=1 -sEXPORT_NAME=AirportCore -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_FUNCTIONS='["_airport_reset","_airport_step","_airport_buy","_airport_x","_airport_y","_airport_z","_airport_heading","_airport_speed","_airport_roll","_airport_pitch","_airport_fuel","_airport_money","_airport_flights","_airport_phase","_airport_terminal","_airport_runway","_airport_fleet","_airport_routes"]' -o dist/airport-core.js
           cp index.html dist/index.html
-          mkdir -p dist/src
-          cp src/main.js dist/src/main.js
-      - uses: actions/configure-pages@v5
+          cp -r src dist/src
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
