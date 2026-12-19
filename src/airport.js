@@ -1,7 +1,7 @@
 export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
 scene.background=new T.Color(0x9acbed);scene.fog=new T.Fog(0x9acbed,900,5000);scene.add(new T.HemisphereLight(0xe5f5ff,0x65744d,2));const sun=new T.DirectionalLight(0xffefcc,2.5);sun.position.set(-200,350,-100);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.85,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const grass=mat(0x578d49),asphalt=mat(0x343b42),concrete=mat(0x999fa1),white=mat(0xf4f0df),yellow=mat(0xf2bd43),glass=mat(0x46849a,.24,.2),roof=mat(0xdce2e4),blue=mat(0x27759b,.4,.15),skin=mat(0xd6a47c),shirt=mat(0x2d6caa),pants=mat(0x273548),vest=mat(0xe4a52e);
+const grass=mat(0xb9a477),asphalt=mat(0x343b42),concrete=mat(0x999fa1),white=mat(0xf4f0df),yellow=mat(0xf2bd43),glass=mat(0x46849a,.24,.2),roof=mat(0xdce2e4),blue=mat(0x27759b,.4,.15),skin=mat(0xd6a47c),shirt=mat(0x2d6caa),pants=mat(0x273548),vest=mat(0xe4a52e);
 const floor=new T.Mesh(new T.PlaneGeometry(5500,5500),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.2;floor.receiveShadow=true;scene.add(floor);
 function box(parent,w,h,d,m,x,y,z){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 box(scene,90,.3,2100,asphalt,0,0,0);for(let z=-1000;z<1000;z+=80)box(scene,2,.05,34,white,0,.2,z);for(const x of [-44,44])box(scene,2,.05,2050,white,x,.2,0);
@@ -10,6 +10,21 @@ const terminal=new T.Group();scene.add(terminal);box(terminal,260,18,58,roof,-31
 for(let i=0;i<10;i++){box(terminal,2,7,1,white,-425+i*25,7,-878)}
 box(terminal,42,32,45,concrete,-460,16,-1000);box(terminal,48,2,50,roof,-460,33,-1000);
 box(scene,14,42,14,concrete,-470,21,-950);box(scene,26,8,26,glass,-470,46,-950);box(scene,30,2,30,roof,-470,51,-950);
+// Dubai-inspired international terminal, multiple concourses and a broad aircraft apron.
+const apron=mat(0x858d91,.96),marking=mat(0xf3e9c9),emiratesRed=mat(0x9d252b,.55),sand=mat(0xc7b58b);
+box(scene,760,.35,540,apron,-180,.05,-650);
+for(let i=0;i<4;i++){const z=-820+i*105;box(scene,145,1.2,30,roof,-210,10,z);box(scene,138,7,3,glass,-210,13,z-14);box(scene,138,7,3,glass,-210,13,z+14);box(scene,150,1.5,36,white,-210,18,z);for(let k=0;k<3;k++){const gx=-270+k*55;box(scene,2,1,48,marking,gx,.7,z+42)}}
+for(let i=0;i<6;i++){const x=-510+i*125;box(scene,3,.12,82,marking,x,.35,-620);box(scene,42,.12,2,marking,x,.35,-661);box(scene,42,.12,2,marking,x,.35,-579);box(scene,18,.12,3,yellow,x,.4,-620)}
+// Large curved-roof terminal hall and its Dubai / DXB identity signs.
+const hall=new T.Group();scene.add(hall);box(hall,310,25,95,roof,-310,24,-1040);box(hall,300,17,5,glass,-310,20,-990);box(hall,300,17,5,glass,-310,20,-1090);box(hall,320,3,105,white,-310,38,-1040);
+for(let i=0;i<15;i++){const x=-455+i*21;box(hall,1.3,19,2,white,x,19,-986)}
+function sign(textValue,x,y,z,w,h,color='#ffffff',bg='#9d252b'){const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,1024,256);ctx.fillStyle=color;ctx.font='bold 104px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(textValue,512,130);const tex=new T.CanvasTexture(canvas);const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));mesh.position.set(x,y,z);scene.add(mesh);return mesh}
+sign('DUBAI INTERNATIONAL  •  DXB',-310,35,-986,220,24);sign('TERMINAL 3  •  DEPARTURES',-310,23,-985,150,12,'#ffffff','#17658a');
+// Emirates-style red tail fins and additional parked wide-body aircraft.
+for(let i=0;i<4;i++){const p=makePlane(scene,0xf3f2ed);p.scale.setScalar(1.25);p.position.set(-500+i*175,2,-500-(i%2)*100);p.rotation.y=Math.PI/2;planes.push(p);const tailMark=new T.Mesh(new T.BoxGeometry(.35,2.4,1.8),emiratesRed);tailMark.position.set(0,1.2,-5.1);p.add(tailMark)}
+// Desert perimeter with palm trees and distant city silhouettes.
+for(let i=0;i<26;i++){const x=-1200+i*85,z=-1320-(i%3)*45;const trunk=new T.Mesh(new T.CylinderGeometry(1.5,2.2,18,7),mat(0x76502e));trunk.position.set(x,9,z);scene.add(trunk);for(let k=0;k<6;k++){const frond=new T.Mesh(new T.ConeGeometry(3,17,5),mat(0x34734a));frond.position.set(x+Math.cos(k*Math.PI/3)*6,19,z+Math.sin(k*Math.PI/3)*6);frond.rotation.z=Math.cos(k*Math.PI/3)*.8;frond.rotation.x=Math.sin(k*Math.PI/3)*.8;scene.add(frond)}}
+for(let i=0;i<14;i++){const h=45+(i*37)%130;const tower=new T.Mesh(new T.BoxGeometry(24+(i%3)*9,h,24+(i%4)*7),mat(0x9ab8c5,.45,.25));tower.position.set(950+i*48,h/2-1,-1550-(i%3)*35);scene.add(tower)}
 // Check-in hall details and baggage handling area.
 for(let i=0;i<6;i++){const x=-420+i*38;box(scene,15,3,8,blue,x,1.5,-865);box(scene,8,4,1,glass,x,5,-861);box(scene,3,.35,2,yellow,x,3.3,-859)}
 box(scene,70,2,12,asphalt,-230,1,-865);for(let i=0;i<7;i++){const bag=new T.Mesh(new T.BoxGeometry(5,3,4),i%2?yellow:blue);bag.position.set(-260+i*10,3,-865);scene.add(bag)}
