@@ -18,6 +18,59 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
   box(terminal,135,17,66,blue,190,8.5,-1040);box(terminal,135,2,68,roof,190,18,-1040);
   for(let i=0;i<5;i++){const gx=-210+i*70;box(scene,34,7,22,blue,gx,3.5,-900);box(scene,26,1,24,roof,gx,7.5,-900);box(scene,6,7,6,glass,gx,4,-884)}
   const tower=new T.Group();scene.add(tower);box(tower,22,52,22,concrete,-430,26,-1020);box(tower,36,11,36,glass,-430,56,-1020);box(tower,40,3,40,roof,-430,63,-1020);cylinder(tower,2,2,13,white,-430,71,-1020,8);
+  // Open, visible terminal interior: polished floor, shops, waiting lounge, check-in and boarding gates.
+  const terminalRoof=terminal.children.find(o=>o.geometry?.type==='BoxGeometry'&&o.geometry.parameters.width===402);
+  if(terminalRoof){terminalRoof.material=new T.MeshStandardMaterial({color:0xdcecf0,roughness:.28,metalness:.12,transparent:true,opacity:.19,side:T.DoubleSide,depthWrite:false});}
+  const inside=new T.Group();scene.add(inside);
+  const floorMat=mat(0xcbd5d8,.28,.12),counterMat=mat(0x263f50,.35,.18),seatMat=mat(0x17648a,.48),warm=mat(0xe9c27a,.45),screenMat=mat(0x102b3c,.22);
+  box(inside,370,.6,72,floorMat,-70,.2,-1040);
+  // Ceiling beams and warm terminal lighting.
+  for(let x=-245;x<=105;x+=35){box(inside,1.2,18,1.2,white,x,17,-1040);const lamp=new T.Mesh(new T.BoxGeometry(16,.35,1.2),mat(0xffedc6,.25));lamp.position.set(x,20,-1040);inside.add(lamp)}
+  // Retail frontage: duty free, cafe, travel shop and local gifts.
+  const shopData=[[-220,'DUTY FREE',0xc18b45],[-125,'CAFE',0x397d73],[-30,'TRAVEL',0x47759a],[65,'LOCAL GIFTS',0x9a654e]];
+  for(const [x,label,color] of shopData){
+    box(inside,78,12,13,mat(color,.55),x,6,-1068);box(inside,74,5,1.2,glass,x,7,-1059);
+    box(inside,80,1.5,15,roof,x,13,-1068);box(inside,24,2,1.2,screenMat,x,15,-1058);
+    const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const sc=signCanvas.getContext('2d');sc.fillStyle='#102b3c';sc.fillRect(0,0,512,128);sc.fillStyle='#f5d58e';sc.font='bold 48px Arial';sc.textAlign='center';sc.fillText(label,256,82);
+    const signTex=new T.CanvasTexture(signCanvas);const sign=new T.Mesh(new T.PlaneGeometry(34,8),new T.MeshBasicMaterial({map:signTex,transparent:true}));sign.position.set(x,17,-1057);inside.add(sign);
+    for(let j=0;j<4;j++)box(inside,7,3,5,mat(0xb8a58a),x-24+j*16,2.2,-1074);
+  }
+  // Waiting lounge seating islands with tables and charging pillars.
+  for(let row=0;row<3;row++)for(let col=0;col<7;col++){
+    const x=-205+col*43,z=-1044+row*17;
+    box(inside,13,3,5,seatMat,x,2,z);box(inside,13,3,1.2,blue,x,4,z-2);
+    box(inside,5,2,5,warm,x+10,1.5,z+5);
+  }
+  for(let i=0;i<5;i++){box(inside,2,8,2,white,115,4,-1068+i*13);box(inside,2.4,1,2.4,blue,115,8.5,-1068+i*13)}
+  // Check-in hall counters and overhead numbered signs.
+  for(let i=0;i<8;i++){
+    const x=-225+i*43;
+    box(inside,28,4,13,counterMat,x,3,-1007);box(inside,25,1,10,white,x,5.5,-1007);
+    box(inside,10,5,1.5,screenMat,x,8,-1007);
+    box(inside,28,.8,1.2,yellow,x,10.5,-1007);
+  }
+  // Queue lanes: posts and red/blue belt ropes guide passengers to counters.
+  for(let lane=0;lane<7;lane++){
+    const x=-220+lane*43;
+    for(let k=0;k<4;k++){cylinder(inside,.45,.55,5,mat(0xb5c0c5),x-13+k*8,2.5,-985,8);if(k<3){const rope=box(inside,8,.22,.22,lane%2?red:blue,x-9+k*8,3.8,-985);rope.rotation.z=.03}}
+  }
+  // Boarding gates with illuminated gate numbers and glass doors.
+  for(let i=0;i<5;i++){
+    const x=-190+i*78;
+    box(inside,48,10,2,blue,x,5,-1020);box(inside,42,7,1,glass,x,4.5,-1018);
+    box(inside,34,2,2,screenMat,x,12,-1018);
+    box(inside,22,1,1,yellow,x,13.2,-1017);
+    for(let k=0;k<3;k++)box(inside,5,2,5,white,x-12+k*12,1,-1028);
+  }
+  // Wayfinding signs and flight information monitors inside the concourse.
+  for(let i=0;i<4;i++){
+    const x=-205+i*110;
+    box(inside,34,12,1.2,screenMat,x,22,-1032);
+    box(inside,30,1,1.3,yellow,x,29,-1032);
+  }
+  // Small indoor passenger groups moving between check-in, lounge and gates.
+  const indoorPeople=[];
+  for(let i=0;i<28;i++){const p=new T.Group();const top=new T.Mesh(new T.CylinderGeometry(.55,.68,2.2,7),i%6===0?vest:shirt);top.position.y=2.1;p.add(top);const head=new T.Mesh(new T.SphereGeometry(.55,8,7),skin);head.position.y=3.65;p.add(head);p.position.set(-225+(i%14)*24,0,-1050+Math.floor(i/14)*29);inside.add(p);indoorPeople.push({p,x:p.position.x,z:p.position.z,phase:i*.7,speed:.5+(i%5)*.09})}
   // City skyline and palms.
   for(let i=0;i<25;i++){const x=-850+(i*83)%1700,z=-1320-(i%4)*110,h=35+(i*37)%125;box(scene,26+(i%3)*8,h,26,mat([0x8799a5,0x9eaaae,0x687f8d][i%3]),x,h/2,z);for(let y=12;y<h-8;y+=18)box(scene,27+(i%3)*8,.8,27,glass,x,y,z)}
   for(let i=0;i<34;i++){const x=-900+(i*57)%1800,z=-600-(i%5)*125;cylinder(scene,1.1,.8,12,mat(0x74543a),x,6,z,7);const crown=new T.Mesh(new T.SphereGeometry(6,7,6),mat(0x28764c));crown.scale.set(.55,1.2,.55);crown.position.set(x,15,z);scene.add(crown)}
