@@ -2,15 +2,20 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#071522"><title>SHOHIN IDLE AIRPORT</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#80b8d5;font-family:system-ui,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:white;text-shadow:0 2px 5px #172633;font-size:12px;font-weight:700}
-.panel{background:#071522c9;border:1px solid #ffffff25;border-radius:13px;padding:9px 12px;backdrop-filter:blur(8px)}#stats{display:flex;gap:7px;flex-wrap:wrap}
-#controls{position:fixed;inset:auto 12px 18px;display:flex;align-items:end;justify-content:space-between;gap:10px}
-.cluster{display:flex;gap:9px;align-items:end}.ctrl{width:62px;height:62px;border:1px solid #ffffff55;border-radius:18px;background:#071522aa;color:white;font-size:24px;font-weight:800;touch-action:none}.ctrl:active,.ctrl.on{background:#e5b85e;color:#17212b}
-#throttle{width:min(38vw,190px);accent-color:#e5b85e}#launch{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#0b2134aa,#071522dd);color:white;z-index:5}.intro{text-align:center;padding:28px;max-width:360px}.intro h1{letter-spacing:2px;margin:0 0 8px}.intro p{color:#c4d4df;font-size:14px;line-height:1.5}.start{border:0;border-radius:13px;background:#e5b85e;color:#18232c;padding:14px 30px;font-size:16px;font-weight:900}
-#hint{position:fixed;left:50%;top:88px;transform:translateX(-50%);color:white;text-shadow:0 2px 5px #172633;font-size:12px;text-align:center;pointer-events:none;white-space:nowrap}
+#hud{position:fixed;inset:10px 10px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:white;text-shadow:0 2px 5px #172633;font-size:12px;font-weight:700}.panel{background:#071522d9;border:1px solid #ffffff25;border-radius:13px;padding:9px 12px;backdrop-filter:blur(8px)}#stats{max-width:62%;text-align:right}
+#controls{position:fixed;inset:auto 10px 14px;display:flex;align-items:end;justify-content:space-between;gap:8px}.cluster{display:flex;gap:7px;align-items:end}.ctrl{width:58px;height:58px;border:1px solid #ffffff55;border-radius:17px;background:#071522bb;color:white;font-size:23px;font-weight:800;touch-action:none}.ctrl.on{background:#e5b85e;color:#17212b}#throttle{width:min(30vw,150px);accent-color:#e5b85e}
+#build{position:fixed;right:10px;top:94px;width:min(220px,54vw);display:grid;gap:6px}.buy{border:1px solid #ffffff38;border-radius:10px;background:#071522d9;color:white;padding:8px 9px;text-align:left;font-size:11px;font-weight:700}.buy:disabled{opacity:.5}#hint{position:fixed;left:50%;top:87px;transform:translateX(-50%);color:white;text-shadow:0 2px 5px #172633;font-size:11px;pointer-events:none;white-space:nowrap}
+#launch{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#0b2134aa,#071522dd);color:white;z-index:5}.intro{text-align:center;padding:28px;max-width:360px}.intro h1{letter-spacing:2px;margin:0 0 8px}.intro p{color:#c4d4df;font-size:14px;line-height:1.5}.start{border:0;border-radius:13px;background:#e5b85e;color:#18232c;padding:14px 30px;font-size:16px;font-weight:900}
+@media(max-width:420px){#build{width:158px;top:100px}.buy{font-size:10px;padding:7px}#hint{top:76px;font-size:10px}.ctrl{width:50px;height:50px}}
 </style></head><body>
-<div id="launch"><div class="intro"><h1>SHOHIN IDLE AIRPORT</h1><p>Твой первый аэродром. Один самолёт. Построй путь от маленькой взлётной полосы до международного аэропорта.</p><button class="start" id="start">НАЧАТЬ</button></div></div>
-<div id="hud"><div class="panel"><b>SHOHIN AIRPORT</b><div id="phase">САМОЛЁТ НА СТОЯНКЕ</div></div><div class="panel" id="stats">💰 $2,500 · ✈ 0 рейсов · ⛽ 100%</div></div>
+<div id="launch"><div class="intro"><h1>SHOHIN IDLE AIRPORT</h1><p>Начни с одного самолёта. Выполняй рейсы, зарабатывай деньги и строй собственный международный аэропорт.</p><button class="start" id="start">НАЧАТЬ ИГРУ</button></div></div>
+<div id="hud"><div class="panel"><b>SHOHIN AIRPORT</b><div id="phase">САМОЛЁТ НА СТОЯНКЕ</div></div><div class="panel" id="stats">💰 $2,500<br>✈ 0 рейсов · ⛽ 100%</div></div>
 <div id="hint">Газ — разгон · ▲ — поднять нос · ◀ ▶ — поворот</div>
+<div id="build">
+<button class="buy" id="terminalBuy">🏢 Терминал · $1,200</button>
+<button class="buy" id="runwayBuy">🛫 Полоса · $1,800</button>
+<button class="buy" id="fleetBuy">✈ Флот · $2,200</button>
+<button class="buy" id="routeBuy">🌍 Маршруты · $3,200</button>
+</div>
 <div id="controls"><div class="cluster"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="cluster"><button class="ctrl" id="up">▲</button><button class="ctrl" id="down">▼</button><input id="throttle" type="range" min="0" max="1" step=".01" value="0"></div></div>
 <script type="module" src="./src/main.js"></script></body></html>
