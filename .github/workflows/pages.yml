@@ -1,4 +1,4 @@
-name: Build and deploy SHOHIN WORLD (C++ WebAssembly)
+name: Build and deploy SHOHIN IDLE AIRPORT
 on:
   push:
     branches: [main]
@@ -14,23 +14,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
       - name: Install Emscripten
         uses: mymindstorm/setup-emsdk@v14
-      - name: Configure C++ game
-        run: emcmake cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Compile C++ to WebAssembly
-        run: cmake --build build --config Release --parallel 2
-      - name: Prepare web build
+      - name: Compile C++ airport simulation to WebAssembly
         run: |
           mkdir -p dist
-          cp build/index.html build/index.js build/index.wasm dist/
-          if [ -f build/index.data ]; then cp build/index.data dist/; fi
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+          em++ src/airport_core.cpp -O3 -std=c++17 -sMODULARIZE=1 -sEXPORT_NAME=AirportCore -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_FUNCTIONS='["_airport_reset","_airport_step","_airport_x","_airport_y","_airport_z","_airport_heading","_airport_speed","_airport_roll","_airport_pitch","_airport_fuel","_airport_money","_airport_flights","_airport_phase"]' -o dist/airport-core.js
+          cp index.html dist/index.html
+          mkdir -p dist/src
+          cp src/main.js dist/src/main.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
   deploy:
