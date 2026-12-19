@@ -114,7 +114,33 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
   }
   box(terminal,405,2,18,roof,-70,22,-990);
   box(terminal,405,2,18,roof,-70,22,-1090);
-  function makePlane(color=0xf0f2f3,accent=0xc63c32){const g=new T.Group();scene.add(g);const fus=mat(color,.38,.16),trim=mat(accent,.4,.12);const body=new T.Mesh(new T.CylinderGeometry(2.25,2.65,30,16),fus);body.rotation.x=Math.PI/2;g.add(body);const nose=new T.Mesh(new T.SphereGeometry(2.35,14,10),fus);nose.scale.set(1,.8,1.7);nose.position.z=15;g.add(nose);box(g,2.1,.18,3,trim,0,0,-14);box(g,45,.45,7,fus,0,0,-1);box(g,13,.35,5,fus,0,0,-12);box(g,1,6,5,trim,0,3,-12);for(const x of [-12,12]){const eng=new T.Mesh(new T.CylinderGeometry(1.8,1.8,6,12),mat(0x59636a,.45,.45));eng.rotation.x=Math.PI/2;eng.position.set(x,-2,-1);g.add(eng)}const cockpit=new T.Mesh(new T.SphereGeometry(1.7,10,8),glass);cockpit.scale.set(1,.48,.55);cockpit.position.set(0,1.65,16);g.add(cockpit);for(const x of [-1.7,1.7])for(const z of [-9,-4,1,6,11]){const win=new T.Mesh(new T.SphereGeometry(.23,6,5),glass);win.position.set(x,1.1,z);g.add(win)}return g}
+  function makePlane(color=0xf0f2f3,accent=0xc63c32){
+    const g=new T.Group();scene.add(g);const fus=mat(color,.31,.22),trim=mat(accent,.34,.18),metal=mat(0x68747b,.38,.62);
+    // Smooth tapered fuselage, swept wings and raised tail instead of a simple tube-and-box silhouette.
+    const profile=[new T.Vector2(0,0),new T.Vector2(1.15,.15),new T.Vector2(1.85,.8),new T.Vector2(2.15,3),new T.Vector2(2.2,11),new T.Vector2(1.9,15),new T.Vector2(0,17)];
+    const hull=new T.Mesh(new T.LatheGeometry(profile,18),fus);hull.rotation.x=Math.PI/2;hull.position.z=-1;g.add(hull);
+    const wingShape=new T.Shape();wingShape.moveTo(-2,-5);wingShape.lineTo(-22,-1);wingShape.lineTo(-21,2.5);wingShape.lineTo(-4,1.5);wingShape.lineTo(4,1.5);wingShape.lineTo(21,2.5);wingShape.lineTo(22,-1);wingShape.lineTo(2,-5);wingShape.closePath();
+    const wing=new T.Mesh(new T.ShapeGeometry(wingShape),fus);wing.rotation.x=-Math.PI/2;wing.position.y=-.15;g.add(wing);
+    const tailShape=new T.Shape();tailShape.moveTo(-1.5,-11);tailShape.lineTo(-7,-9);tailShape.lineTo(-6,-7);tailShape.lineTo(6,-7);tailShape.lineTo(7,-9);tailShape.lineTo(1.5,-11);tailShape.closePath();
+    const tailWing=new T.Mesh(new T.ShapeGeometry(tailShape),fus);tailWing.rotation.x=-Math.PI/2;tailWing.position.y=1.5;g.add(tailWing);
+    box(g,1,.35,6,trim,0,4,-12);box(g,2.4,.22,3,trim,0,.4,-15);
+    for(const x of [-12,12]){
+      const eng=new T.Mesh(new T.CylinderGeometry(1.55,1.7,6.8,16),metal);eng.rotation.x=Math.PI/2;eng.position.set(x,-2,-1);g.add(eng);
+      const intake=new T.Mesh(new T.CircleGeometry(1.25,16),dark);intake.position.set(x,-2,2.45);g.add(intake);
+      const pylon=box(g,1,.8,4,fus,x,-1.15,-1);
+      // Main landing gear with twin rubber tyres.
+      for(const side of [-1,1]){const strut=new T.Mesh(new T.CylinderGeometry(.16,.2,2.1,8),metal);strut.position.set(x+side*.45,-3.2,-3);g.add(strut);const wheel=new T.Mesh(new T.CylinderGeometry(.68,.68,.42,12),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x+side*.72,-4.15,-3);g.add(wheel)}
+    }
+    // Nose gear and nose light.
+    const noseLeg=new T.Mesh(new T.CylinderGeometry(.13,.17,1.8,8),metal);noseLeg.position.set(0,-3,12);g.add(noseLeg);
+    const noseWheel=new T.Mesh(new T.CylinderGeometry(.48,.48,.35,12),dark);noseWheel.rotation.z=Math.PI/2;noseWheel.position.set(0,-3.9,12);g.add(noseWheel);
+    const cockpit=new T.Mesh(new T.SphereGeometry(1.45,12,9),glass);cockpit.scale.set(1,.48,.62);cockpit.position.set(0,1.7,15);g.add(cockpit);
+    for(const side of [-1,1])for(let z=-9;z<=10;z+=3.2){const win=new T.Mesh(new T.SphereGeometry(.22,7,6),glass);win.position.set(side*2.05,1.05,z);g.add(win)}
+    const beacon=new T.Mesh(new T.SphereGeometry(.28,8,6),mat(0xff2929,.2));beacon.position.set(0,2.3,-2);g.add(beacon);
+    const navL=new T.Mesh(new T.SphereGeometry(.22,8,6),mat(0x35aaff,.2));navL.position.set(-21,.15,0);g.add(navL);
+    const navR=new T.Mesh(new T.SphereGeometry(.22,8,6),mat(0x42e36c,.2));navR.position.set(21,.15,0);g.add(navR);
+    return g;
+  }
   const fleetColors=[[0xf1f1ed,0xc83a32],[0xe6edf2,0x17648a],[0xf2e9d6,0x9c3131],[0xe8edf0,0x2d6b55],[0xf1f1ed,0x293e69]];
   const planes=fleetColors.map(c=>makePlane(...c));planes.forEach((p,i)=>{p.scale.setScalar(i===0?1.18:1);p.position.set(-185+i*72,2,-810-(i%2)*75);if(i%2)p.rotation.y=Math.PI});
   // Live airport display boards use canvas textures.
@@ -134,6 +160,12 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
   const vehicle=(x,z,color)=>{const g=new T.Group();scene.add(g);box(g,16,5,8,color,0,3,0);box(g,11,3,7,glass,0,7,0);for(const a of [-5,5])for(const b of [-3,3]){const w=new T.Mesh(new T.CylinderGeometry(1.15,1.15,.65,10),dark);w.rotation.z=Math.PI/2;w.position.set(a,1,b);g.add(w)}g.position.set(x,0,z);return g};
   const tug=vehicle(-150,-760,yellow),shuttle=vehicle(-40,-820,blue),fuel=vehicle(60,-740,white),carts=[vehicle(-110,-700,yellow),vehicle(-70,-680,yellow),vehicle(-30,-660,yellow)];
   for(let z=-1850;z<1850;z+=60)for(const x of [-236,-134,134,236]){const l=new T.Mesh(new T.SphereGeometry(.85,7,6),mat(0xffefbd,.25));l.position.set(x,.9,z);scene.add(l)}
+  // Apron floodlight masts and illuminated taxiway guidance markers.
+  for(const x of [-330,330])for(const z of [-930,-620,-250,250,620,930]){
+    cylinder(scene,.55,.8,34,mat(0x68747b,.4,.55),x,17,z,8);
+    const head=new T.Mesh(new T.BoxGeometry(8,2,3),mat(0xf4edcf,.3));head.position.set(x,34,z);scene.add(head);
+    const glow=new T.PointLight(0xffedc5,.55,95,2);glow.position.set(x,31,z);scene.add(glow);
+  }
   const wind=new T.Group();scene.add(wind);cylinder(wind,.45,.6,24,white,420,12,-900,8);const sock=new T.Mesh(new T.ConeGeometry(2,18,8),red);sock.rotation.z=-Math.PI/2;sock.position.set(429,21,-900);wind.add(sock);
   let money=4500,passengers=0,checkedIn=0,arrivals=0,departures=0,terminalLv=0,gates=0,fleet=0,runways=2,missionIndex=0,routeIndex=0,timer=0,boardTimer=0;
   const routes=[{name:'DOHA',reward:360,cost:0},{name:'DUSHANBE',reward:520,cost:1800},{name:'ISTANBUL',reward:760,cost:4200},{name:'LONDON',reward:1100,cost:8500},{name:'TOKYO',reward:1600,cost:16000}];
