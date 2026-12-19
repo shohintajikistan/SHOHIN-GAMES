@@ -142,6 +142,7 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
       else if(j.state==='return'){if(j.t>7){j.route=(j.route+1)% (routeIndex+1);setPlaneState(j,'approach')}}
       else if(j.state==='parked'){if(j.t>20)setPlaneState(j,'approach')}
     }
+    for(let i=0;i<indoorPeople.length;i++){const q=indoorPeople[i],a=timer*q.speed*.32+q.phase;q.p.position.x=q.x+Math.sin(a)*5;q.p.position.z=q.z+Math.cos(a*.8)*7;q.p.rotation.y=Math.atan2(Math.cos(a*.8),Math.cos(a));}
     for(let i=0;i<people.length;i++){const p=people[i],a=timer*p.speed*.22+p.route;p.g.position.x=p.x+Math.sin(a)*11;p.g.position.z=p.z+Math.cos(a*.83)*15;p.g.rotation.y=Math.atan2(Math.cos(a*.83),Math.cos(a)) ;for(const limb of p.g.children){if(limb.geometry.type==='CylinderGeometry'&&limb.position.y<1.1)limb.rotation.x=Math.sin(timer*5+p.phase)*.3}}
     tug.position.x=-150+Math.sin(timer*.25)*60;tug.position.z=-760+Math.cos(timer*.25)*30;shuttle.position.x=-40+Math.sin(timer*.18)*130;shuttle.position.z=-820+Math.cos(timer*.18)*45;fuel.position.x=60+Math.sin(timer*.2)*35;fuel.position.z=-740+Math.cos(timer*.2)*25;carts.forEach((c,i)=>{c.position.x=-110+i*40+Math.sin(timer*.4+i)*16;c.position.z=-700+i*28+Math.cos(timer*.4+i)*12});
     wind.rotation.y=Math.sin(timer*.5)*.18;planes.slice(0,2).forEach((p,i)=>{if(jobs[i].state==='boarding'||jobs[i].state==='checkin'){p.position.y=2;p.rotation.y=Math.sin(timer*.25)*.015}});
