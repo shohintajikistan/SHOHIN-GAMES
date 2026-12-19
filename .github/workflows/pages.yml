@@ -20,7 +20,7 @@ jobs:
       - name: Compile C++ airport simulation to WebAssembly
         run: |
           mkdir -p dist
-          em++ src/airport_core.cpp -O3 -std=c++17 -sMODULARIZE=1 -sEXPORT_NAME=AirportCore -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_FUNCTIONS='["_airport_reset","_airport_step","_airport_x","_airport_y","_airport_z","_airport_heading","_airport_speed","_airport_roll","_airport_pitch","_airport_fuel","_airport_money","_airport_flights","_airport_phase"]' -o dist/airport-core.js
+          em++ src/airport_core.cpp -O3 -std=c++17 -sMODULARIZE=1 -sEXPORT_NAME=AirportCore -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_FUNCTIONS='["_airport_reset","_airport_step","_airport_buy","_airport_x","_airport_y","_airport_z","_airport_heading","_airport_speed","_airport_roll","_airport_pitch","_airport_fuel","_airport_money","_airport_flights","_airport_phase","_airport_terminal","_airport_runway","_airport_fleet","_airport_routes"]' -o dist/airport-core.js
           cp index.html dist/index.html
           mkdir -p dist/src
           cp src/main.js dist/src/main.js
@@ -35,6 +35,5 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy
+      - uses: actions/deploy-pages@v4
         id: deployment
-        uses: actions/deploy-pages@v4
