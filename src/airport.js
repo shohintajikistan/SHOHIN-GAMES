@@ -4,7 +4,7 @@ const mat=(c,r=.85,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalne
 const grass=mat(0xb9a477),asphalt=mat(0x343b42),concrete=mat(0x999fa1),white=mat(0xf4f0df),yellow=mat(0xf2bd43),glass=mat(0x46849a,.24,.2),roof=mat(0xdce2e4),blue=mat(0x27759b,.4,.15),skin=mat(0xd6a47c),shirt=mat(0x2d6caa),pants=mat(0x273548),vest=mat(0xe4a52e);
 const floor=new T.Mesh(new T.PlaneGeometry(5500,5500),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.2;floor.receiveShadow=true;scene.add(floor);
 function box(parent,w,h,d,m,x,y,z){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-box(scene,90,.3,2100,asphalt,0,0,0);for(let z=-1000;z<1000;z+=80)box(scene,2,.05,34,white,0,.2,z);for(const x of [-44,44])box(scene,2,.05,2050,white,x,.2,0);
+box(scene,180,.3,3600,asphalt,0,0,0);for(let z=-1740;z<1740;z+=95)box(scene,3,.05,42,white,0,.2,z);for(const x of [-88,88])box(scene,2,.05,3550,white,x,.2,0);
 box(scene,300,.2,260,concrete,-210,-.04,-720);box(scene,20,.12,430,asphalt,-30,0,-580);
 const terminal=new T.Group();scene.add(terminal);box(terminal,260,18,58,roof,-310,9,-910);box(terminal,252,10,3,glass,-310,7,-880);box(terminal,252,10,3,glass,-310,7,-940);box(terminal,270,2,65,white,-310,19,-910);
 for(let i=0;i<10;i++){box(terminal,2,7,1,white,-425+i*25,7,-878)}
@@ -39,7 +39,7 @@ const service=new T.Group();scene.add(service);box(service,12,5,8,yellow,0,2.5,0
 const bridge=new T.Group();scene.add(bridge);box(bridge,34,3,8,roof,-165,9,-825);box(bridge,30,5,5,glass,-165,12,-825);box(bridge,8,10,8,concrete,-145,5,-825);
 const shuttle=new T.Group();scene.add(shuttle);box(shuttle,18,6,8,blue,0,4,0);box(shuttle,13,3,7,glass,0,8,0);for(const x of [-6,6])for(const z of [-4,4]){const wheel=new T.Mesh(new T.CylinderGeometry(1.2,1.2,.7,10),mat(0x20262b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,1,z);shuttle.add(wheel)}
 const carts=[];for(let i=0;i<3;i++){const cart=new T.Group();scene.add(cart);box(cart,8,3,6,yellow,0,3,0);for(const x of [-3,3])for(const z of [-2,2]){const w=new T.Mesh(new T.CylinderGeometry(.7,.7,.5,8),mat(0x252a30));w.rotation.z=Math.PI/2;w.position.set(x,1,z);cart.add(w)}cart.position.set(-130+i*15,0,-650-i*13);carts.push(cart)}
-for(let z=-980;z<980;z+=45){for(const x of [-51,51]){const pole=new T.Mesh(new T.CylinderGeometry(.35,.5,3,6),white);pole.position.set(x,1.5,z);scene.add(pole);const lamp=new T.Mesh(new T.SphereGeometry(.8,8,6),mat(0xfff2c8,.25));lamp.position.set(x,3.2,z);scene.add(lamp)}}
+for(let z=-1740;z<1740;z+=55){for(const x of [-96,96]){const pole=new T.Mesh(new T.CylinderGeometry(.35,.5,3,6),white);pole.position.set(x,1.5,z);scene.add(pole);const lamp=new T.Mesh(new T.SphereGeometry(.8,8,6),mat(0xfff2c8,.25));lamp.position.set(x,3.2,z);scene.add(lamp)}}
 const wind=new T.Group();scene.add(wind);box(wind,1,22,1,concrete,260,11,-730);const sock=new T.Mesh(new T.ConeGeometry(2,18,8),mat(0xf4f0df));sock.rotation.z=-Math.PI/2;sock.position.set(268,19,-730);wind.add(sock);
 let money=3500,passengers=0,flights=0,terminalLv=0,gates=0,fleet=0,timer=0,planeT=0,movePeople=true;
 const costs={terminal:500,gate:800,planeBuy:1500};
