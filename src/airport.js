@@ -58,7 +58,15 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
     ()=>arrivals>=2*tier,()=>departures>=2*tier,()=>passengers>=40+25*(tier-1),
     ()=>fleet>=tier,()=>gates>=tier,()=>runways>=2+tier
   ];if(goals[idx]()){missionIndex++;money+=700;refresh();hud('DXB OPERATIONS','ЗАДАНИЕ ВЫПОЛНЕНО','Награда +$700','Следующее задание: '+missionText())}}
-  function refresh(){ui('terminal').textContent='🏢 Терминал · $'+costs.terminal;ui('gate').textContent='🛬 Гейт · $'+costs.gate;ui('planeBuy').textContent='✈ Самолёт · $'+costs.planeBuy;ui('runway').textContent='🛬 Полоса · $'+costs.runway;ui('mission').textContent='📋 '+missionText();ui('route').textContent=routeIndex<routes.length-1?'🌍 '+routes[routeIndex+1].name+' · $'+costs.route:'🌍 Все маршруты открыты';hud('DUBAI INTERNATIONAL · DXB','LIVE AIRPORT','💰 ,'Регистрация · посадка · руление · взлёт')}
+  function refresh(){
+    ui('terminal').textContent='🏢 Терминал · $'+costs.terminal;
+    ui('gate').textContent='🛬 Гейт · $'+costs.gate;
+    ui('planeBuy').textContent='✈ Самолёт · $'+costs.planeBuy;
+    ui('runway').textContent='🛬 Полоса · $'+costs.runway;
+    ui('mission').textContent='📋 '+missionText();
+    ui('route').textContent=routeIndex<routes.length-1?'🌍 '+routes[routeIndex+1].name+' · $'+costs.route:'🌍 Все маршруты открыты';
+    hud('DUBAI INTERNATIONAL · DXB','LIVE AIRPORT','💰 $'+Math.floor(money).toLocaleString()+'<br>👥 '+passengers+' пассажиров<br>🧾 Регистрация: '+checkedIn+'<br>🛬 '+arrivals+' прилётов · 🛫 '+departures+' вылетов<br>✈ '+(2+fleet)+' самолёта · 🌍 '+routes[routeIndex].name,'Регистрация · посадка · руление · взлёт');
+  }
   function buy(type){const cost=costs[type];if(money<cost){hud('DXB OPERATIONS','НЕ ХВАТАЕТ СРЕДСТВ','Нужно ещё $'+(cost-money),'Доход поступает за обслуживание рейсов');return}money-=cost;if(type==='terminal'){terminalLv++;box(terminal,42,7,65,roof,-360-terminalLv*22,30,-1040);costs.terminal=Math.round(cost*1.55)}if(type==='gate'){gates++;const x=-200-gates*54;box(scene,48,8,25,blue,x,4,-870);box(scene,40,2,25,roof,x,9,-870);for(let i=0;i<5;i++)person(x-15+i*7,-850,0);costs.gate=Math.round(cost*1.65)}if(type==='planeBuy'){fleet++;const p=makePlane(...fleetColors[fleet%fleetColors.length]);p.position.set(-180+(fleet%4)*100,2,-810-Math.floor(fleet/4)*55);planes.push(p);jobs.push({p,state:'parked',t:0,origin:fleet,route:fleet%(routeIndex+1)});costs.planeBuy=Math.round(cost*1.75)}if(type==='runway'){runways++;const x=runways%2?370:-370;box(scene,92,.35,3900,asphalt,x,0,0);for(let z=-1870;z<1870;z+=88)box(scene,2,.06,38,white,x,.22,z);costs.runway=Math.round(cost*2)}if(type==='route'&&routeIndex<routes.length-1){routeIndex++;costs.route=routes[routeIndex+1]?.cost||25000}refresh();completeMission()}
   ui('terminal').onclick=()=>buy('terminal');ui('gate').onclick=()=>buy('gate');ui('planeBuy').onclick=()=>buy('planeBuy');ui('runway').onclick=()=>buy('runway');ui('route').onclick=()=>routeIndex<routes.length-1?buy('route'):hud('ROUTE NETWORK','ALL DESTINATIONS OPEN','Международная сеть DXB','Продолжай расширять терминал и авиапарк');ui('mission').onclick=()=>hud('DXB MISSIONS','БЕСКОНЕЧНЫЕ ЗАДАНИЯ','🎯 '+missionText()+'<br>🏆 Награда $700','Выполни цель, чтобы открыть следующее задание');
   // Each aircraft has its own independent flight cycle and status.
@@ -75,7 +83,7 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
       if(j.state==='approach'){const q=Math.min(j.t/16,1);p.position.set(-185,115-113*q,-2050+1320*q);p.rotation.x=-.045;if(q>=1){arrivals++;passengers+=14;money+=260;setPlaneState(j,'taxi');completeMission()}}
       else if(j.state==='taxi'){const q=Math.min(j.t/7,1);p.position.set(-185+q*75,2,-730-q*70);p.rotation.y=q*.13;if(q>=1)setPlaneState(j,'checkin')}
       else if(j.state==='checkin'){if(j.t>8){checkedIn+=12+gates*3;money+=55+terminalLv*12;setPlaneState(j,'boarding')}}
-      else if((j.state==='boarding'||j.state==='checkin')){if(j.t>12){passengers+=12+gates*3;money+=90+terminalLv*25;setPlaneState(j,'pushback')}}
+      else if(j.state==='boarding'){if(j.t>12){passengers+=12+gates*3;money+=90+terminalLv*25;setPlaneState(j,'pushback')}}
       else if(j.state==='pushback'){const q=Math.min(j.t/5,1);p.position.x=-110-q*55;p.rotation.y=-q*.12;if(q>=1)setPlaneState(j,'takeoff')}
       else if(j.state==='takeoff'){const q=Math.min(j.t/17,1);p.position.set(-165,2+160*q,-800+2300*q);p.rotation.x=.12;if(q>=1){departures++;money+=routes[j.route].reward+fleet*50;setPlaneState(j,'return');completeMission()}}
       else if(j.state==='return'){if(j.t>7){j.route=(j.route+1)% (routeIndex+1);setPlaneState(j,'approach')}}
@@ -83,7 +91,7 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
     }
     for(let i=0;i<people.length;i++){const p=people[i],a=timer*p.speed*.22+p.route;p.g.position.x=p.x+Math.sin(a)*11;p.g.position.z=p.z+Math.cos(a*.83)*15;p.g.rotation.y=Math.atan2(Math.cos(a*.83),Math.cos(a)) ;for(const limb of p.g.children){if(limb.geometry.type==='CylinderGeometry'&&limb.position.y<1.1)limb.rotation.x=Math.sin(timer*5+p.phase)*.3}}
     tug.position.x=-150+Math.sin(timer*.25)*60;tug.position.z=-760+Math.cos(timer*.25)*30;shuttle.position.x=-40+Math.sin(timer*.18)*130;shuttle.position.z=-820+Math.cos(timer*.18)*45;fuel.position.x=60+Math.sin(timer*.2)*35;fuel.position.z=-740+Math.cos(timer*.2)*25;carts.forEach((c,i)=>{c.position.x=-110+i*40+Math.sin(timer*.4+i)*16;c.position.z=-700+i*28+Math.cos(timer*.4+i)*12});
-    wind.rotation.y=Math.sin(timer*.5)*.18;planes.slice(0,2).forEach((p,i)=>{if(jobs[i].state==='boarding'){p.position.y=2;p.rotation.y=Math.sin(timer*.25)*.015}});
+    wind.rotation.y=Math.sin(timer*.5)*.18;planes.slice(0,2).forEach((p,i)=>{if(jobs[i].state==='boarding'||jobs[i].state==='checkin'){p.position.y=2;p.rotation.y=Math.sin(timer*.25)*.015}});
     if(boardTimer>5){boardTimer=0;drawBoard(arrivalsBoard,Math.floor(timer/5)%6);drawBoard(departuresBoard,(Math.floor(timer/5)+2)%6);refresh()}
     const orbit=780,horizontal=orbit*Math.cos(camPitch);camera.position.set(Math.sin(camYaw)*horizontal,orbit*Math.sin(camPitch),Math.cos(camYaw)*horizontal-880);camera.lookAt(lookAt);
   },dispose(){for(const id of ['terminal','gate','planeBuy','runway','mission','route'])ui(id).onclick=null;renderer.domElement.removeEventListener('pointerdown',onDown);renderer.domElement.removeEventListener('pointermove',onMove);renderer.domElement.removeEventListener('pointerup',onUp);renderer.domElement.removeEventListener('pointercancel',onUp)}};
