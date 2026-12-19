@@ -64,8 +64,12 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
   // Each aircraft has its own independent flight cycle and status.
   const jobs=planes.map((p,i)=>({p,state:i===0?'approach':i===1?'boarding':i===2?'takeoff':'parked',t:i===0?4:i===1?6:i===2?2:8,origin:i,route:i%routes.length}));
   function setPlaneState(j,state){j.state=state;j.t=0;j.p.rotation.set(0,0,0)}
-  const clock=()=>performance.now()/1000;
-  camera.position.set(510,340,530);const lookAt=new T.Vector3(-50,12,-880);camera.lookAt(lookAt);camera.fov=43;camera.updateProjectionMatrix();refresh();
+  const lookAt=new T.Vector3(-50,12,-880);let camYaw=.77,camPitch=.45,drag=null;
+  const onDown=e=>{drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId)};
+  const onMove=e=>{if(!drag)return;camYaw-=(e.clientX-drag.x)*.0045;camPitch=Math.max(.18,Math.min(.82,camPitch+(e.clientY-drag.y)*.003));drag={x:e.clientX,y:e.clientY}};
+  const onUp=()=>{drag=null};
+  renderer.domElement.addEventListener('pointerdown',onDown);renderer.domElement.addEventListener('pointermove',onMove);renderer.domElement.addEventListener('pointerup',onUp);renderer.domElement.addEventListener('pointercancel',onUp);
+  camera.fov=43;camera.updateProjectionMatrix();refresh();
   return{update(dt){timer+=dt;boardTimer+=dt;
     for(let i=0;i<jobs.length;i++){const j=jobs[i];j.t+=dt;const p=j.p;
       if(j.state==='approach'){const q=Math.min(j.t/16,1);p.position.set(-185,115-113*q,-2050+1320*q);p.rotation.x=-.045;if(q>=1){arrivals++;passengers+=14;money+=260;setPlaneState(j,'taxi');completeMission()}}
@@ -80,6 +84,6 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
     tug.position.x=-150+Math.sin(timer*.25)*60;tug.position.z=-760+Math.cos(timer*.25)*30;shuttle.position.x=-40+Math.sin(timer*.18)*130;shuttle.position.z=-820+Math.cos(timer*.18)*45;fuel.position.x=60+Math.sin(timer*.2)*35;fuel.position.z=-740+Math.cos(timer*.2)*25;carts.forEach((c,i)=>{c.position.x=-110+i*40+Math.sin(timer*.4+i)*16;c.position.z=-700+i*28+Math.cos(timer*.4+i)*12});
     wind.rotation.y=Math.sin(timer*.5)*.18;planes.slice(0,2).forEach((p,i)=>{if(jobs[i].state==='boarding'){p.position.y=2;p.rotation.y=Math.sin(timer*.25)*.015}});
     if(boardTimer>5){boardTimer=0;drawBoard(arrivalsBoard,Math.floor(timer/5)%6);drawBoard(departuresBoard,(Math.floor(timer/5)+2)%6);refresh()}
-    camera.position.x=510+Math.sin(timer*.025)*30;camera.position.z=530+Math.cos(timer*.025)*30;camera.lookAt(lookAt);
-  },dispose(){for(const id of ['terminal','gate','planeBuy','runway','mission','route'])ui(id).onclick=null}};
+    const orbit=780,horizontal=orbit*Math.cos(camPitch);camera.position.set(Math.sin(camYaw)*horizontal,orbit*Math.sin(camPitch),Math.cos(camYaw)*horizontal-880);camera.lookAt(lookAt);
+  },dispose(){for(const id of ['terminal','gate','planeBuy','runway','mission','route'])ui(id).onclick=null;renderer.domElement.removeEventListener('pointerdown',onDown);renderer.domElement.removeEventListener('pointermove',onMove);renderer.domElement.removeEventListener('pointerup',onUp);renderer.domElement.removeEventListener('pointercancel',onUp)}};
 }
