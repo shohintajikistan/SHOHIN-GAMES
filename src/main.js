@@ -41,12 +41,12 @@ for(let z=-1250;z<=1250;z+=100){for(const x of [-49,49]){const light=new THREE.M
 
 const plane=new THREE.Group();scene.add(plane);
 const fuselage=new THREE.Mesh(new THREE.CylinderGeometry(.48,.72,12,16),mat(0xe4e9ed,.42,.2));fuselage.rotation.x=Math.PI/2;fuselage.position.z=0;fuselage.castShadow=true;plane.add(fuselage);
-const nose=new THREE.Mesh(new THREE.SphereGeometry(.49,16,12),mat(0xf2f5f6,.3));nose.scale.set(1,.8,1.35);nose.position.z=-6;plane.add(nose);
+const nose=new THREE.Mesh(new THREE.SphereGeometry(.49,16,12),mat(0xf2f5f6,.3));nose.scale.set(1,.8,1.35);nose.position.z=6;plane.add(nose);
 const wing=new THREE.Mesh(new THREE.BoxGeometry(19,.22,2.6),mat(0xc6d0d7,.4,.25));wing.position.set(0,-.1,.1);wing.castShadow=true;plane.add(wing);
-const tail=new THREE.Mesh(new THREE.BoxGeometry(6,.16,1.3),mat(0xc6d0d7,.4,.2));tail.position.set(0,.25,4.8);plane.add(tail);
-const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2,1.6),blue);fin.position.set(0,1,4.8);plane.add(fin);
-const cockpit=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),mat(0x244b61,.22,.3));cockpit.scale.set(1,.55,1.7);cockpit.position.set(0,.37,-3.5);plane.add(cockpit);
-for(const x of [-1,1]){const engine=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,2.1,12),mat(0x687782,.4,.4));engine.rotation.x=Math.PI/2;engine.position.set(x*5,-.5,.2);plane.add(engine)}
+const tail=new THREE.Mesh(new THREE.BoxGeometry(6,.16,1.3),mat(0xc6d0d7,.4,.2));tail.position.set(0,.25,-4.8);plane.add(tail);
+const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2,1.6),blue);fin.position.set(0,1,-4.8);plane.add(fin);
+const cockpit=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),mat(0x244b61,.22,.3));cockpit.scale.set(1,.55,1.7);cockpit.position.set(0,.37,3.5);plane.add(cockpit);
+for(const x of [-1,1]){const engine=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,2.1,12),mat(0x687782,.4,.4));engine.rotation.x=Math.PI/2;engine.position.set(x*5,-.5,-.2);plane.add(engine)}
 plane.scale.setScalar(.9);
 
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
