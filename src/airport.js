@@ -1,4 +1,4 @@
-import {createAirlineManager} from './modules/airline/airline-manager.js';
+import {createAirlineManager} from './airport/modules/airline/airline-manager.js';
 
 export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
   const airline=createAirlineManager();
@@ -144,7 +144,7 @@ export async function createGame({THREE:T,scene,camera,renderer,hud,ui}){
     const navR=new T.Mesh(new T.SphereGeometry(.22,8,6),mat(0x42e36c,.2));navR.position.set(21,.15,0);g.add(navR);
     return g;
   }
-  const fleetColors=[[0xf1f1ed,0xc83a32],[0xe6edf2,0x17648a],[0xf2e9d6,0x9c3131],[0xe8edf0,0x2d6b55],[0xf1f1ed,0x293e69]];
+  const fleetColors=[[0xf6f3e9,0xc62936],[0xf6f3e9,0x16834b],[0xf1f3f4,0xc62936],[0xf6f3e9,0x16834b],[0xf1f3f4,0x293e69]];
   const planes=fleetColors.map(c=>makePlane(...c));planes.forEach((p,i)=>{p.scale.setScalar(i===0?1.18:1);p.position.set(-185+i*72,2,-810-(i%2)*75);if(i%2)p.rotation.y=Math.PI});
   // Live airport display boards use canvas textures.
   function makeBoard(title,rows,x,z){const c=document.createElement('canvas');c.width=1024;c.height=512;const ctx=c.getContext('2d');const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const material=new T.MeshBasicMaterial({map:tex});const mesh=box(scene,70,34,2,dark,x,35,z);mesh.material=material;mesh.rotation.y=0;return{canvas:c,ctx,tex,title,rows,mesh}}
